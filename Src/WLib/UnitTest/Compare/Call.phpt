@@ -17,16 +17,16 @@ Class T_Call Extends \WLib\UnitTest\T_Compare
     $this->CallBack=$Args['CallBack']?? $this->CallBack;
   }
 
-  Function _Diff($Expected, $Actual, String $Path, Array &$Seen, T_Root $Root)
+  Function _Diff($Expected, $Actual, String $Path, Array &$Seen, T_Root $Root):T_Diff
   {
     If(!$this->CallBack)
-      Return $this->_MakeDiff($Path, $Expected, $Actual, 'no callback');
+      Return T_Diff::Make($Path, $Expected, $Actual, 'no callback');
 
     $Res=($this->CallBack)($Expected, $Actual, $Path, $Root);
     If($Res===True || $Res===Null)
-      Return Null;
+      Return T_Diff::Equal();
     If($Res===False)
-      Return $this->_MakeDiff($Path, $Expected, $Actual, 'custom comparison failed');
-    Return $this->_MakeDiff($Path, $Expected, $Actual, (String)$Res);
+      Return T_Diff::Make($Path, $Expected, $Actual, 'custom comparison failed');
+    Return T_Diff::Make($Path, $Expected, $Actual, (String)$Res);
   }
 }

@@ -1,6 +1,7 @@
 <?
 NameSpace WLib\UnitTest\Compare;
   $Loader->Load_Type('/UnitTest/Compare');
+  $Loader->Load_Type('/UnitTest/Compare/Number');
 
 //****************************************************************
 // Strict identity (===) with the historical WLib diagnostics.
@@ -13,56 +14,40 @@ NameSpace WLib\UnitTest\Compare;
 // Two NaNs count as identical (NaN === NaN is False in PHP, but this
 // comparer treats them as identical, so Same(NAN,NAN) passes).
 // Equal-but-distinct objects/arrays are State Null, not identical.
+// Actual Int/Float pairs are delegated to T_Number with Strict=True and
+// Delta=Null; its Diff() returns the same T_Diff states.
 
 Class T_Identity Extends \WLib\UnitTest\T_Compare
 {
+  Static $Number=Null; // T_Number with Strict=True and Delta=Null
+
   Function __Construct(Array $Args=[]) {}
 
   Function Identical($a, $b):T_Diff
   {
-    If($a===$b) Return $this->_Result(True, 'Sharp', $a, $b);
+    If($a===$b)
+      Return T_Diff::Make('', $a, $b, 'Sharp', True);
+    If((Is_Int($a)||Is_Float($a)) && (Is_Int($b)||Is_Float($b)))
+      Return (Self::$Number??=New T_Number(['Strict'=>True]))->Diff($a, $b);
     $z=$a==$b;
     If(GetType($a)!==GetType($b))
-      Return $this->_Result($z? Null:False, 'Type', $a, $b, ['values have different types']);
-    If(Is_Float($a) && !$z)
-    {
-      If(Is_Nan($a) && Is_Nan($b)) Return $this->_Result(True, 'Float/Nan', $a, $b);
-      If(Is_Infinite($a) && Is_Infinite($b)) Return $this->_Result(True, 'Float/Inf', $a, $b);
-      If((String)$a===(String)$b)
-      {
-        $Debug=[
-          'Bin'=>[Bin2Hex(Pack('d', $a)),
-                  Bin2Hex(Pack('d', $b))],
-          'Fmt'=>[Number_Format($a, 20, '.', ''),
-                  Number_Format($b, 20, '.', '')],
-        ];
-        Return $this->_Result(False, 'Float/StrEquals', $a, $b, $Debug);
-      }
-    }
-    Return $this->_Result($z? Null:False, 'UnKnown', $a, $b);
+      Return T_Diff::Make('', $a, $b, 'Type', $z? Null:False, ['values have different types']);
+    Return T_Diff::Make('', $a, $b, 'UnKnown', $z? Null:False);
   }
 
-  Function _Diff($Expected, $Actual, String $Path, Array &$Seen, T_Root $Root)
+  Function _Diff($Expected, $Actual, String $Path, Array &$Seen, T_Root $Root):T_Diff
   {
     If($Expected===$Actual)
-      Return Null; // fast path: no result object for identical values
+      Return T_Diff::Equal(); // fast path: shared result for identical values
+    If((Is_Int($Expected)||Is_Float($Expected))
+      && (Is_Int($Actual)||Is_Float($Actual)))
+      Return (Self::$Number??=New T_Number(['Strict'=>True]))->Diff($Expected, $Actual, $Path);
 
     $Diff=$this->Identical($Expected, $Actual);
     If($Diff->State===True)
-      Return Null;
+      Return T_Diff::Equal();
     $Diff->Path=$Path;
     Return $Diff;
   }
 
-  Protected Function _Result($State, String $Reason, $a, $b, Array $Debug=[]):T_Diff
-  {
-    Return New T_Diff([
-      'Expected'=>$a,
-      'Actual'  =>$b,
-      'Reason'  =>$Reason,
-      'Level'   =>$State===Null? 'Warning':'Error',
-      'State'   =>$State,
-      'Debug'   =>$Debug,
-    ]);
-  }
 }

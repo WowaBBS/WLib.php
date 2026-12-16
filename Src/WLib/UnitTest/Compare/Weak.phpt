@@ -27,11 +27,11 @@ Class T_Weak Extends \WLib\UnitTest\T_Compare
       $this->Ref=\WeakReference::Create($Comparer);
   }
 
-  Function _Diff($Expected, $Actual, String $Path, Array &$Seen, T_Root $Root)
+  Function _Diff($Expected, $Actual, String $Path, Array &$Seen, T_Root $Root):T_Diff
   {
     $Cmp=$this->Ref?->Get();
     If(!$Cmp)
-      Return $this->_MakeDiff($Path, $Expected, $Actual, 'weak comparer is gone');
+      Return T_Diff::Make($Path, $Expected, $Actual, 'weak comparer is gone');
     Return $Cmp->_Diff($Expected, $Actual, $Path, $Seen, $Root);
   }
 

@@ -9,8 +9,5 @@ Class T_Any Extends \WLib\UnitTest\T_Compare
 {
   Function __Construct(Array $Args=[]) {}
 
-  Function _Diff($Expected, $Actual, String $Path, Array &$Seen, T_Root $Root)
-  {
-    Return Null;
-  }
+  Function _Diff($Expected, $Actual, String $Path, Array &$Seen, T_Root $Root):T_Diff { Return T_Diff::Equal(); }
 }

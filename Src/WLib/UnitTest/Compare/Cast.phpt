@@ -17,10 +17,10 @@ Class T_Cast Extends \WLib\UnitTest\T_Compare
     $this->Type=$Args['Type']?? $this->Type;
   }
 
-  Function _Diff($Expected, $Actual, String $Path, Array &$Seen, T_Root $Root)
+  Function _Diff($Expected, $Actual, String $Path, Array &$Seen, T_Root $Root):T_Diff
   {
-    $Expected=$this->_Cast($Expected, $this->Type);
-    $Actual  =$this->_Cast($Actual  , $this->Type);
+    $Expected =$this->_Cast($Expected ,$this->Type);
+    $Actual   =$this->_Cast($Actual   ,$this->Type);
 
     Return $Root->ByType($this->Type)->_Diff($Expected, $Actual, $Path, $Seen, $Root);
   }
@@ -29,11 +29,11 @@ Class T_Cast Extends \WLib\UnitTest\T_Compare
   {
     Return Match($Type)
     {
-      'Int'   =>(Int   ) $Value,
-      'Float' =>(Float ) $Value,
-      'String'=>(String) $Value,
-      'Bool'  =>(Bool  ) $Value,
-      default =>Throw New \InvalidArgumentException('Unknown cast type '.$Type),
+      'Int'    =>(Int    )$Value,
+      'Float'  =>(Float  )$Value,
+      'String' =>(String )$Value,
+      'Bool'   =>(Bool   )$Value,
+      default  =>Throw New \InvalidArgumentException('Unknown cast type '.$Type),
     };
   }
 }

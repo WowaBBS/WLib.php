@@ -2,18 +2,20 @@
 NameSpace WLib\UnitTest\Compare;
 
 //****************************************************************
-// Comparison result: a difference between Expected and Actual.
-// _MakeDiff() and T_Identity::Identical() both return this object.
+// Comparison result. Diff() and _Diff() always return T_Diff:
+//   State = True  - equal (identical for T_Identity)
+//   State = Null  - loosely equal but not identical (Level Warning)
+//   State = False - values differ
+// T_Diff::Equal() is the shared equal result; only State is set there,
+// the other fields keep their defaults.
 //
-//   State  - True|False|Null, used by T_Identity:
-//            True  = identical,
-//            Null  = loosely equal but not identical (Level Warning),
-//            False = values differ
 //   Level  - "Error" or "Warning" for the test log
 //   Debug  - extra diagnostics (float bits, type info)
 
 Class T_Diff
 {
+  Static $Equal=Null; // shared result for equal values
+
   Var $Path     ='';
   Var $Expected =Null;
   Var $Actual   =Null;
@@ -32,6 +34,24 @@ Class T_Diff
     $this->State   =Array_Key_Exists('State', $Args)? $Args['State']:False;
     $this->Debug   =$Args['Debug'   ]?? $this->Debug   ;
   }
+
+  Static Function Equal():Self { Return Self::$Equal??=New Self(['State'=>True]); }
+
+  Static Function Make(String $Path, $Expected, $Actual, String $Reason, $State=False, Array $Debug=[]):Self
+  {
+    $Level=$State===Null? 'Warning':'Error';
+    Return New Self([
+      'Path'    =>$Path    ,
+      'Expected'=>$Expected,
+      'Actual'  =>$Actual  ,
+      'Reason'  =>$Reason  ,
+      'Level'   =>$Level   ,
+      'State'   =>$State   ,
+      'Debug'   =>$Debug   ,
+    ]);
+  }
+
+  Function IsEqual():Bool { Return $this->State===True; }
 
   Function ToString():String
   {

@@ -16,23 +16,23 @@ Class T_Object Extends T_Array
     $this->Identity=$Args['Identity']?? $this->Identity;
   }
 
-  Function _Diff($Expected, $Actual, String $Path, Array &$Seen, T_Root $Root)
+  Function _Diff($Expected, $Actual, String $Path, Array &$Seen, T_Root $Root):T_Diff
   {
     If(!Is_Object($Expected) || !Is_Object($Actual))
-      Return $this->_MakeDiff($Path, $Expected, $Actual,
+      Return T_Diff::Make($Path, $Expected, $Actual,
         'type '.GetType($Expected).' vs '.GetType($Actual));
 
     If(Get_Class($Expected)!==Get_Class($Actual))
-      Return $this->_MakeDiff($Path, $Expected, $Actual,
+      Return T_Diff::Make($Path, $Expected, $Actual,
         'class '.Get_Class($Expected).' vs '.Get_Class($Actual));
 
     If($this->Identity)
-      Return $Expected===$Actual? Null
-        :$this->_MakeDiff($Path, $Expected, $Actual, 'objects are not the same instance');
+      Return $Expected===$Actual? T_Diff::Equal()
+        :T_Diff::Make($Path, $Expected, $Actual, 'objects are not the same instance');
 
     $Id=Spl_Object_Id($Expected);
     If($Seen[$Id]??False)
-      Return Null; // a reference cycle: already being compared
+      Return T_Diff::Equal(); // a reference cycle: already being compared
     $Seen[$Id]=True;
 
     Return Parent::_Diff((Array)$Expected, (Array)$Actual, $Path, $Seen, $Root);

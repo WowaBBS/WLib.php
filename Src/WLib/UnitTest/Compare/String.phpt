@@ -20,14 +20,14 @@ Class T_String Extends \WLib\UnitTest\T_Compare
     $this->Trim         =$Args['Trim'         ]?? $this->Trim         ;
   }
 
-  Function _Diff($Expected, $Actual, String $Path, Array &$Seen, T_Root $Root)
+  Function _Diff($Expected, $Actual, String $Path, Array &$Seen, T_Root $Root):T_Diff
   {
     If(!Is_String($Expected) || !Is_String($Actual))
     {
       If($this->Strict || GetType($Expected)!==GetType($Actual))
-        Return $this->_MakeDiff($Path, $Expected, $Actual,
+        Return T_Diff::Make($Path, $Expected, $Actual,
           'type '.GetType($Expected).' vs '.GetType($Actual));
-      Return $Expected==$Actual? Null:$this->_MakeDiff($Path, $Expected, $Actual, 'values differ');
+      Return $Expected==$Actual? T_Diff::Equal():T_Diff::Make($Path, $Expected, $Actual, 'values differ');
     }
 
     $E=$Expected;
@@ -43,6 +43,6 @@ Class T_String Extends \WLib\UnitTest\T_Compare
       $E=StrToLower($E);
       $A=StrToLower($A);
     }
-    Return $E===$A? Null:$this->_MakeDiff($Path, $Expected, $Actual, 'strings differ');
+    Return $E===$A? T_Diff::Equal():T_Diff::Make($Path, $Expected, $Actual, 'strings differ');
   }
 }

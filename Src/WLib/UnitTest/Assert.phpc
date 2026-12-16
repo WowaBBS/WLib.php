@@ -86,7 +86,7 @@ Class C_Assert Extends \C_Object
   {
     $Cmp=$this->_Comparer($Comparer);
     $Diff=$Cmp->Diff($Expected, $Actual);
-    If($Diff===Null)
+    If($Diff->IsEqual())
       Return False;
     Return $this->_Fail($Message, $Cmp->Format($Diff), $Diff->Level, $Kind);
   }
@@ -94,7 +94,7 @@ Class C_Assert Extends \C_Object
   Function _NotEquals($Expected, $Actual, $Message='', Array|T_Compare|Null $Comparer=Null, String $Kind='NotEquals'):Bool
   {
     $Cmp=$this->_Comparer($Comparer);
-    If($Cmp->Diff($Expected, $Actual)!==Null)
+    If(!$Cmp->Diff($Expected, $Actual)->IsEqual())
       Return False;
     Return $this->_Fail($Message, 'the values are equal', 'Error', $Kind);
   }

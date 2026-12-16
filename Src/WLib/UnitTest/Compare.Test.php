@@ -54,13 +54,21 @@
       $this->Check('array equal'                  , $C->IsEqual(['a'=>1, 'b'=>[2, 3]], ['a'=>1, 'b'=>[2, 3]]));
       $this->Check('array value differ'           , !$C->IsEqual(['a'=>1], ['a'=>2]));
 
-      $D=$C->Diff(['a'=>1], ['a'=>2]);
-      $this->Check('diff is T_Diff'               , $D InstanceOf \WLib\UnitTest\Compare\T_Diff);
-      $this->Check('diff has path'                , $D->Path==='a');
+      $D1=$C->Diff(['a'=>1], ['a'=>2]);
 
-      $D2=$C->Diff(['a'=>1], ['a'=>1, 'b'=>2]);
-      $this->Check('missing key reported'         , Str_Contains($C->Format($D2), 'different keys'));
-      $this->Check('missing key names'            , Str_Contains($C->Format($D2), '+b'));
+      $this->Check('diff is T_Diff'               , $D1 InstanceOf \WLib\UnitTest\Compare\T_Diff);
+      $this->Check('diff has path'                , $D1->Path==='a');
+
+      $D2=$C->Diff(['a'=>1], ['a'=>1]);
+
+      $this->Check('equal diff is T_Diff'         , $D2 InstanceOf \WLib\UnitTest\Compare\T_Diff);
+      $this->Check('equal diff state True'        , $D2->State===True);
+      $this->Check('equal diff is shared'         , $C->Diff(1, 1)===\WLib\UnitTest\Compare\T_Diff::Equal());
+
+      $D3=$C->Diff(['a'=>1], ['a'=>1, 'b'=>2]);
+
+      $this->Check('missing key reported'         , Str_Contains($C->Format($D3), 'different keys'));
+      $this->Check('missing key names'            , Str_Contains($C->Format($D3), '+b'));
 
       $O1=(Object)['a'=>1, 'b'=>2];
       $O2=(Object)['a'=>1, 'b'=>2];
@@ -200,6 +208,27 @@
       $this->Check('weak rule is collected'       , $RuleRef->Get()===Null);
     }
 
+    Function TestNumberIdentity()
+    {
+      $N=T_Compare::Number();
+      $D=$N->Diff(1, 1.0);
+
+      $this->Check('Number identity type warning'  , $D->State===Null && $D->Level==='Warning' && $D->Reason==='Type');
+      $this->Check('Number identity ints differ'    , !$N->IsEqual(1, 2) && $N->Diff(1, 2)->Level==='Error');
+      $this->Check('Number identity NaN equal'      , $N->IsEqual(NAN, NAN));
+
+      $A=1.0000000000000002; $B=1.0000000000000004;
+      $D=$N->Diff($A, $B);
+
+      $this->Check('Number identity float debug'    , $D->Reason==='Float/StrEquals' && IsSet($D->Debug['Bin']));
+
+      $Loose=T_Compare::Number(['Strict'=>False]);
+      $this->Check('Number loose stays loose'      , $Loose->IsEqual(1, 1.0));
+
+      $Delta=T_Compare::Number(['Delta'=>0.1]);
+      $this->Check('Number delta stays delta'      , $Delta->IsEqual(1, 1.05));
+    }
+
     Function TestIdentity()
     {
       $Root=T_Compare::Root();
@@ -208,6 +237,14 @@
       $this->Check('Identity: 1 vs 1'             , $Id->IsEqual(1, 1));
       $this->Check('Identity: 1 vs "1" false'     , !$Id->IsEqual(1, '1'));
       $this->Check('Identity: NaN identical'      , $Id->IsEqual(NAN, NAN));
+      $this->Check('Identity: INF vs -INF differ' , !$Id->IsEqual(INF, -INF));
+      $IE=$Id->Diff(1, 1);
+      $this->Check('Identity equal is T_Diff'     , $IE InstanceOf \WLib\UnitTest\Compare\T_Diff && $IE->State===True);
+      $A=1.0000000000000002; $B=1.0000000000000004;
+      $ND=$Root->ByType('Float')->Diff($A, $B);
+      $this->Check('Number float debug on diff'   , IsSet($ND->Debug['Bin']));
+      $ID=$Id->Diff($A, $B);
+      $this->Check('Identity float debug on diff' , $ID->Reason==='Float/StrEquals' && IsSet($ID->Debug['Bin']));
       $DId=$Id->Diff(1, '1');
       $this->Check('Identity diff level Warning'  , $DId->Level==='Warning');
       $DId=$Id->Diff(1, 2);

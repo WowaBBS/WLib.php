@@ -94,7 +94,7 @@ Class T_Root Extends \WLib\UnitTest\T_Compare
   //****************************************************************
   // Dispatch
 
-  Function _Diff($Expected, $Actual, String $Path, Array &$Seen, T_Root $Root)
+  Function _Diff($Expected, $Actual, String $Path, Array &$Seen, T_Root $Root):T_Diff
   {
     $Cmp=$this->ByType($this->TypeName($Expected));
     Return $Cmp->_Diff($Expected, $Actual, $Path, $Seen, $this);
@@ -117,15 +117,15 @@ Class T_Root Extends \WLib\UnitTest\T_Compare
   {
     Match($Key)
     {
-      'Delta'        =>$this->_SetOption(['Int', 'Float']          , 'Delta'        , $Value),
-      'Strict'       =>$this->_SetOption(['Int', 'Float', 'String'], 'Strict'       , $Value),
-      'CaseSensitive'=>$this->_SetOption(['String']               , 'CaseSensitive', $Value),
-      'Trim'         =>$this->_SetOption(['String']               , 'Trim'         , $Value),
-      'Identity'     =>$this->_SetOption(['Object']               , 'Identity'     , $Value),
-      'Types'        =>$this->_ApplyRules( $this->Types , $Value),
-      'Fields'       =>$this->_ApplyFields($this->Fields, $Value),
-      'Skip'         =>$this->_ApplySkip  ($Value),
-      default        =>Null,
+      'Delta'         =>$this->_SetOption(['Int', 'Float']          , 'Delta'        , $Value),
+      'Strict'        =>$this->_SetOption(['Int', 'Float', 'String'], 'Strict'       , $Value),
+      'CaseSensitive' =>$this->_SetOption(['String']               , 'CaseSensitive', $Value),
+      'Trim'          =>$this->_SetOption(['String']               , 'Trim'         , $Value),
+      'Identity'      =>$this->_SetOption(['Object']               , 'Identity'     , $Value),
+      'Types'         =>$this->_ApplyRules( $this->Types , $Value),
+      'Fields'        =>$this->_ApplyFields($this->Fields, $Value),
+      'Skip'          =>$this->_ApplySkip  ($Value),
+      default         =>Null,
     };
   }
 

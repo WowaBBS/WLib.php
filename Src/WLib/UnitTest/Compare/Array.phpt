@@ -10,10 +10,10 @@ Class T_Array Extends \WLib\UnitTest\T_Compare
 {
   Function __Construct(Array $Args=[]) {}
 
-  Function _Diff($Expected, $Actual, String $Path, Array &$Seen, T_Root $Root)
+  Function _Diff($Expected, $Actual, String $Path, Array &$Seen, T_Root $Root):T_Diff
   {
     If(!Is_Array($Expected) || !Is_Array($Actual))
-      Return $this->_MakeDiff($Path, $Expected, $Actual,
+      Return T_Diff::Make($Path, $Expected, $Actual,
         'type '.GetType($Expected).' vs '.GetType($Actual));
 
     $KeysE=Array_Keys($Expected);
@@ -23,16 +23,16 @@ Class T_Array Extends \WLib\UnitTest\T_Compare
       Array_Map(Fn($k)=>'+'.$k, Array_Diff($KeysA, $KeysE)),
     );
     If($Missing)
-      Return $this->_MakeDiff($Path, $Expected, $Actual,
+      Return T_Diff::Make($Path, $Expected, $Actual,
         'different keys: '.Implode(', ', $Missing));
 
     ForEach($Expected As $k=>$v)
     {
       $Sub=$Path===''? (String)$k : $Path.'.'.$k;
       $Diff=$Root->ByField((String)$k)->_Diff($v, $Actual[$k], $Sub, $Seen, $Root);
-      If($Diff!==Null)
+      If(!$Diff->IsEqual())
         Return $Diff;
     }
-    Return Null;
+    Return T_Diff::Equal();
   }
 }

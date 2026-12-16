@@ -1,0 +1,176 @@
+<?
+  $this->Load_Class('/UnitTest/Case');
+  $this->Load_Type('/UnitTest/Compare'          );
+  $this->Load_Type('/UnitTest/Compare/Root'     );
+  $this->Load_Type('/UnitTest/Compare/Number'   );
+  $this->Load_Type('/UnitTest/Compare/String'   );
+  $this->Load_Type('/UnitTest/Compare/Array'    );
+  $this->Load_Type('/UnitTest/Compare/Object'   );
+  $this->Load_Type('/UnitTest/Compare/Call'     );
+  $this->Load_Type('/UnitTest/Compare/Any'      );
+  $this->Load_Type('/UnitTest/Compare/Cast'     );
+  $this->Load_Type('/UnitTest/Compare/Identity' );
+
+  Use WLib\UnitTest\T_Compare;
+  Use WLib\UnitTest\Compare\T_Number   ;
+  Use WLib\UnitTest\Compare\T_String   ;
+  Use WLib\UnitTest\Compare\T_Array    ;
+  Use WLib\UnitTest\Compare\T_Identity ;
+
+  Class Test_UnitTest_Compare Extends C_UnitTest_Case
+  {
+    Function Check($Name, $Cond)
+    {
+      $Assert=\WLib\UnitTest\C_Assert::Get();
+      $Old   =$Assert->GetContext();
+      $Res   =$this->AssertTrue($Cond, $Name);
+      $Assert->SetContext($Old);
+      Return $Res;
+    }
+
+    Function TestDefaults()
+    {
+      $C=T_Compare::Root();
+      $this->Check('int equal'                    , $C->IsEqual(1, 1));
+      $this->Check('int differ'                   , !$C->IsEqual(1, 2));
+      $this->Check('1 vs "1" differs (strict)'    , !$C->IsEqual(1, '1'));
+      $this->Check('1 vs "1" loose'               , (T_Compare::Root(['Strict'=>False]))->IsEqual(1, '1'));
+
+      $this->Check('floats differ without delta'  , !$C->IsEqual(0.1+0.2, 0.3));
+      $this->Check('floats equal with delta'      , (T_Compare::Root(['Delta'=>1e-9]))->IsEqual(0.1+0.2, 0.3));
+      $this->Check('delta respected for small'    , !(T_Compare::Root(['Delta'=>1e-20]))->IsEqual(0.1+0.2, 0.3));
+
+      $this->Check('strings case differ'          , !$C->IsEqual('a', 'A'));
+      $this->Check('strings case ignored'         , (T_Compare::Root(['CaseSensitive'=>False]))->IsEqual('a', 'A'));
+      $this->Check('strings trim ignored'         , (T_Compare::Root(['Trim'=>True]))->IsEqual(' a ', 'a'));
+
+      $this->Check('null equal'                   , $C->IsEqual(Null, Null));
+      $this->Check('null vs false'                , !$C->IsEqual(Null, False));
+      $this->Check('nan equal'                    , $C->IsEqual(NAN, NAN));
+      $this->Check('inf mismatch'                 , !$C->IsEqual(INF, -INF));
+
+      $this->Check('array equal'                  , $C->IsEqual(['a'=>1, 'b'=>[2, 3]], ['a'=>1, 'b'=>[2, 3]]));
+      $this->Check('array value differ'           , !$C->IsEqual(['a'=>1], ['a'=>2]));
+
+      $D=$C->Diff(['a'=>1], ['a'=>2]);
+      $this->Check('diff is T_Diff'               , $D InstanceOf \WLib\UnitTest\Compare\T_Diff);
+      $this->Check('diff has path'                , $D->Path==='a');
+
+      $D2=$C->Diff(['a'=>1], ['a'=>1, 'b'=>2]);
+      $this->Check('missing key reported'         , Str_Contains($C->Format($D2), 'different keys'));
+      $this->Check('missing key names'            , Str_Contains($C->Format($D2), '+b'));
+
+      $O1=(Object)['a'=>1, 'b'=>2];
+      $O2=(Object)['a'=>1, 'b'=>2];
+      $O3=(Object)['a'=>1, 'b'=>3];
+      $this->Check('objects equal'                ,  $C->IsEqual($O1, $O2));
+      $this->Check('objects differ'               , !$C->IsEqual($O1, $O3));
+      $this->Check('object class differs'         , !$C->IsEqual($O1, New ArrayObject([])));
+      $this->Check('object identity'              , !(T_Compare::Root(['Fields'=>[''=>['Identity'=>True]]]))->IsEqual($O1, $O2));
+
+      $A=New stdClass(); $A->self=$A;
+      $B=New stdClass(); $B->self=$B;
+      $this->Check('cyclic objects'               , $C->IsEqual($A, $B));
+
+      $this->Check('type cast'                    , (T_Compare::Root(['Fields'=>[''=>['Type'=>'Int']]]))->IsEqual('5', 5));
+    }
+
+    Function TestRules()
+    {
+      $F=T_Compare::Root(['Fields'=>[
+        'Price'        =>['Delta'=>0.01],
+        'Items.*.Qty'  =>['Type'=>'Int'],
+        'Id'           =>Fn($e, $a)=> $e===$a? True:'ids differ',
+        'Debug'        =>['Skip'=>True],
+      ]]);
+      $this->Check('field delta ok'               ,  $F->IsEqual(['Price'=>10.0], ['Price'=>10.005]));
+      $this->Check('field delta exceeded'         , !$F->IsEqual(['Price'=>10.0], ['Price'=>10.02]));
+      $this->Check('field wildcard cast'          ,  $F->IsEqual(['Items'=>[['Qty'=>'3'], ['Qty'=>4]]], ['Items'=>[['Qty'=>3], ['Qty'=>'4']]]));
+      $this->Check('field custom ok'              ,  $F->IsEqual(['Id'=>'x'], ['Id'=>'x']));
+      $this->Check('field custom reason'          , !$F->IsEqual(['Id'=>'x'], ['Id'=>'y']));
+      $this->Check('custom reason in text'        , Str_Contains($F->Format($F->Diff(['Id'=>'x'], ['Id'=>'y'])), 'ids differ'));
+      $this->Check('skip field'                   ,  $F->IsEqual(['Debug'=>1], ['Debug'=>2]));
+
+      $F2=$F->With(['Delta'=>0.5]);
+      $this->Check('With copies options'          ,  $F2->IsEqual(['Other'=>10.0], ['Other'=>10.4]));
+      $this->Check('With keeps original'          , !$F ->IsEqual(['Other'=>10.0], ['Other'=>10.4]));
+      $this->Check('field rule wins over With'    , !$F2->IsEqual(['Price'=>10.0], ['Price'=>10.4]));
+
+      $T=T_Compare::Root(['Types'=>['Float'=>['Delta'=>0.001]]]);
+      $this->Check('type rule for floats'         , $T->IsEqual(['x'=>1.0005], ['x'=>1.0]));
+      $this->Check('type rule still bounded'      , !$T->IsEqual(['x'=>1.01], ['x'=>1.0]));
+
+      $Any=T_Compare::Root(['Fields'=>['Free'=>['Any'=>True]]]);
+      $this->Check('Any field ignored'            , $Any->IsEqual(['Free'=>1], ['Free'=>2]));
+
+      $False=T_Compare::Root(['Fields'=>['Id'=>Fn($e, $a)=>False]]);
+      $this->Check('callable returning false'     , !$False->IsEqual(['Id'=>1], ['Id'=>1]));
+    }
+
+    Function TestLookups()
+    {
+      $Root=T_Compare::Root();
+      $CN  =T_Number   ::class;
+      $CS  =T_String   ::class;
+      $CA  =T_Array    ::class;
+      $CI  =T_Identity ::class;
+      $this->Check('ByType Int    is T_Number'    , $Root->ByType('Int'    ) InstanceOf $CN);
+      $this->Check('ByType Float  is T_Number'    , $Root->ByType('Float'  ) InstanceOf $CN);
+      $this->Check('ByType String is T_String'    , $Root->ByType('String' ) InstanceOf $CS);
+      $this->Check('ByType Array  is T_Array'     , $Root->ByType('Array'  ) InstanceOf $CA);
+      $this->Check('ByType Bool   is T_Identity'  , $Root->ByType('Bool'   ) InstanceOf $CI);
+      $this->Check('ByType unknown -> Default'    , $Root->ByType('Nope'   ) InstanceOf $CI);
+      $this->Check('ByField unknown is null'      , $Root->ByField('Unknown')===Null);
+
+      $R1=T_Compare::Root();
+      $R2=T_Compare::Root();
+      $this->Check('Default comparers shared'     , $R1->ByType('Float')===$R2->ByType('Float'));
+      $this->Check('Factory Number'               , T_Compare::Number(['Delta'=>0.5]) InstanceOf $CN);
+      $this->Check('Factory String'               , T_Compare::String(['CaseSensitive'=>False]) InstanceOf $CS);
+      $this->Check('Factory Array'                , T_Compare::Array() InstanceOf $CA);
+      $this->Check('Factory Identity'             , T_Compare::Identity() InstanceOf $CI);
+      $this->Check('Factory Any'                  , T_Compare::Any() InstanceOf \WLib\UnitTest\Compare\T_Any);
+      $this->Check('Factory Object'               , T_Compare::Object(['Identity'=>True]) InstanceOf \WLib\UnitTest\Compare\T_Object);
+      $this->Check('Factory Cast'                 , T_Compare::Cast('Int') InstanceOf \WLib\UnitTest\Compare\T_Cast);
+      $this->Check('Factory Call'                 , T_Compare::Call(Fn()=>True) InstanceOf \WLib\UnitTest\Compare\T_Call);
+
+      $CmpF=T_Compare::Root(['Fields'=>[
+        'Qty'   =>T_Compare::Number(['Delta'=>0.5]),
+        'Items.*.Price'=>['Delta'=>0.01],
+      ]]);
+      $this->Check('ByField returns the rule'     , $CmpF->ByField('Qty') InstanceOf $CN);
+      $this->Check('ByField Delta is a field'     , $CmpF->ByField('Qty')->Delta===0.5);
+      $this->Check('ByField nested rule'          , $CmpF->ByField('Qty'   ,'Items.0.Qty'   )->Delta===0.5  );
+      $this->Check('ByField by pattern path'      , $CmpF->ByField('Price' ,'Items.2.Price' ) InstanceOf $CN);
+      $this->Check('ByField by pattern Delta'     , $CmpF->ByField('Price' ,'Items.2.Price' )->Delta===0.01 );
+      $this->Check('ByField name wins over path'  , $CmpF->ByField('Qty'   ,'Items.0.Price' )->Delta===0.5  );
+
+      $Str=T_Compare::String(['CaseSensitive'=>False]);
+      $this->Check('child string standalone'      , $Str->IsEqual('a', 'A'));
+      $Num=T_Compare::Number(['Delta'=>0.1]);
+      $this->Check('child number standalone'      , $Num->IsEqual(1.0, 1.05));
+      $this->Check('child number standalone diff' , !$Num->IsEqual(1.0, 1.2));
+      $this->Check('child format'                 , Str_Contains($Num->Format($Num->Diff(1.0, 1.2)), 'delta'));
+    }
+
+    Function TestIdentity()
+    {
+      $Root=T_Compare::Root();
+      $Id=$Root->ByType('Identity');
+      $this->Check('ByType Identity is T_Identity', $Id InstanceOf T_Identity);
+      $this->Check('Identity: 1 vs 1'             , $Id->IsEqual(1, 1));
+      $this->Check('Identity: 1 vs "1" false'     , !$Id->IsEqual(1, '1'));
+      $this->Check('Identity: NaN identical'      , $Id->IsEqual(NAN, NAN));
+      $DId=$Id->Diff(1, '1');
+      $this->Check('Identity diff level Warning'  , $DId->Level==='Warning');
+      $DId=$Id->Diff(1, 2);
+      $this->Check('Identity diff level Error'    , $DId->Level==='Error');
+      $IId=$Id->Identical(1, '1');
+      $this->Check('Identical returns T_Diff'     , $IId InstanceOf \WLib\UnitTest\Compare\T_Diff);
+      $this->Check('Identical state Null'         , $IId->State===Null);
+      $this->Check('Identical state True'         , $Id->Identical(1, 1)->State===True);
+      $this->Check('Identity rule by name'        , (T_Compare::Root(['Fields'=>['Id'=>'Identity']]))->IsEqual(['Id'=>1], ['Id'=>1]));
+      $this->Check('Identity rule rejects "1"'    , !(T_Compare::Root(['Fields'=>['Id'=>'Identity']]))->IsEqual(['Id'=>1], ['Id'=>'1']));
+    }
+  }
+?>

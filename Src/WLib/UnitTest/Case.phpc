@@ -1,8 +1,9 @@
 <?
   $this->Load_Class('/Object');
+  $this->Load_Interface('/UnitTest/Failed');
   $this->Load_Trait('/UnitTest/Asserts');
   
-  Class C_UnitTest_Case Extends C_Object
+  Class C_UnitTest_Case Extends C_Object Implements \WLib\UnitTest\I_Failed
   {
     Use Trait_UnitTest_Asserts;
     
@@ -13,12 +14,22 @@
       $this->Test_Context=$this->Create_Object('/UnitTest/Context');
       Parent::_Init($Args);
     }
+
+    Function _Dispose()
+    {
+      $this->Test_Context?->Dispose();
+      $this->Test_Context=Null;
+      Parent::_Dispose();
+    }
     
     Function Test_GetContext() { Return $this->Test_Context; }
     
     Function ExpectException($Exception) { $this->Test_GetContext()->ExpectException($Exception); }
     
-    Function Test_SetFailed() { $this->Test_GetContext()->SetFailed(); }
+    Function Failed_SetFailed($v=True) { $this->Test_GetContext()->Failed_SetFailed($v); }
+
+    // Old name, kept for compatibility
+    Function Test_SetFailed() { Return $this->Failed_SetFailed(True); }
 
     Function Test_Register_Argument_Type_Value($Value, $Type=Null)
     {

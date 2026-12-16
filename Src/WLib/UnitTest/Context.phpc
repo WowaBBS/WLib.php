@@ -1,8 +1,10 @@
 <?
   $this->Load_Class('/Object');
+  $this->Load_Class('/UnitTest/Assert');
+  $this->Load_Interface('/UnitTest/Failed');
   $this->Load_Trait('/UnitTest/Asserts');
   
-  Class C_UnitTest_Context Extends C_Object
+  Class C_UnitTest_Context Extends C_Object Implements \WLib\UnitTest\I_Failed
   {
     Var $Argumets_ValueByType=[];
     Var $Argumets_ValueByName=[];
@@ -26,12 +28,20 @@
       $this->Argumets_ValueByName[$Arg_Name]=$Value;
     }
     
-    Function SetFailed($v=True) { $this->IsFailed=$v; }
+    Function Failed_SetFailed($v=True) { $this->IsFailed=$v; }
+
+    // Old name, kept for compatibility
+    Function SetFailed($v=True) { Return $this->Failed_SetFailed($v); }
     
     Function ExpectException($Exception) { $this->ExpectException=$Exception; }
     
     Function RunTest($Object)
     {
+      $Assert=\WLib\UnitTest\C_Assert::Get();
+      $OldContext=$Assert->GetContext();
+      $Assert->SetContext($this);
+      Try
+      {
       $Class=New ReflectionClass($Object);
       $this->Log('Log', 'Test ', $Class->GetName());
 
@@ -102,6 +112,11 @@
         $this->ExpectException=$OldExpectException;
 
         $this->Log('Log', '  ', $Method->GetName(), ' ', $Ok? 'Ok':'Error');
+      }
+      }
+      Finally
+      {
+        $Assert->SetContext($OldContext);
       }
     }
   }

@@ -1,0 +1,182 @@
+<?
+NameSpace WLib\UnitTest;
+
+$Loader->Parent_Class('/Object');
+$Loader->Load_Type('/UnitTest/Compare');
+$Loader->Load_Type('/UnitTest/Compare/Root');
+$Loader->Load_Type('/UnitTest/Compare/Number');
+$Loader->Load_Type('/UnitTest/Compare/String');
+$Loader->Load_Type('/UnitTest/Compare/Array');
+$Loader->Load_Type('/UnitTest/Compare/Object');
+$Loader->Load_Type('/UnitTest/Compare/Call');
+$Loader->Load_Type('/UnitTest/Compare/Any');
+$Loader->Load_Type('/UnitTest/Compare/Cast');
+$Loader->Load_Type('/UnitTest/Compare/Identity');
+
+//****************************************************************
+// Assertions as an object. Methods are named without the "Assert"
+// prefix: True(), False(), Null(), Equals(), Same(), NotSame()...
+//
+// The return value keeps the old trait convention: True means "the
+// check failed". This is what lets a test method read as
+//
+//   Return $this->AssertTrue($Value);
+//
+// and what the trait Trait_UnitTest_Asserts relies on.
+//
+// Every value comparison goes through _Equals() and the comparer
+// (T_Compare) passed as the 4th argument; without an explicit
+// comparer the object's own one is used.
+
+Class C_Assert Extends \C_Object
+{
+  Var $Context  =Null; // I_Failed or Null
+  Var $Comparer =Null; // T_Compare
+  Var $Failed   =False;
+
+  Function _Init(Array $Args)
+  {
+    Parent::_Init($Args);
+    // The singleton lives until the end of the process: keep it out of the
+    // "HasntDestroyed" report of the loader.
+    $this->Object_GetLoader()?->UnMark($this);
+    $Comparer=$Args['Comparer']?? Null;
+    $this->Comparer=($Comparer InstanceOf T_Compare)? $Comparer:T_Compare::Root(Is_Array($Comparer)? $Comparer:[]);
+    If(IsSet($Args['Context']))
+      $this->SetContext($Args['Context']);
+  }
+
+  Static Function Get():Self
+  {
+    Static $Res=\WLib\Object\C_Loader::Get()->Get_Singleton('/UnitTest/Assert');
+    Return $Res;
+  }
+
+  //****************************************************************
+  // Context and comparer
+
+  Function SetContext(?I_Failed $Context):Self
+  {
+    $this->Context=$Context;
+    Return $this;
+  }
+
+  Function GetContext():?I_Failed { Return $this->Context; }
+
+  Function Comparer($Comparer=Null):Self
+  {
+    If($Comparer!==Null)
+      $this->Comparer=$this->_Comparer($Comparer);
+    Return $this;
+  }
+
+  Function GetComparer():T_Compare { Return $this->Comparer; }
+
+  Function Reset():Self
+  {
+    Return $this->_SetFailed(False);
+  }
+
+  Function IsFailed():Bool { Return $this->Failed; }
+
+  //****************************************************************
+  // Core comparison
+
+  // Returns True when the values differ (the failure was reported).
+  Function _Equals($Expected, $Actual, $Message='', $Comparer=Null, String $Kind='Equals'):Bool
+  {
+    $Cmp=$this->_Comparer($Comparer);
+    $Diff=$Cmp->Diff($Expected, $Actual);
+    If($Diff===Null)
+      Return False;
+    Return $this->_Fail($Message, $Cmp->Format($Diff), $Diff->Level, $Kind);
+  }
+
+  Function _NotEquals($Expected, $Actual, $Message='', $Comparer=Null, String $Kind='NotEquals'):Bool
+  {
+    $Cmp=$this->_Comparer($Comparer);
+    If($Cmp->Diff($Expected, $Actual)!==Null)
+      Return False;
+    Return $this->_Fail($Message, 'the values are equal', 'Error', $Kind);
+  }
+
+  //****************************************************************
+  // Public assertions (no "Assert" prefix)
+
+  Function Ok($Condition, $Message=''):Bool
+  {
+    If($Condition)
+      Return False;
+    Return $this->_Fail($Message, 'condition is false', 'Error', 'Assert');
+  }
+
+  Function True  ($Value, $Message=''):Bool { Return $this->_Equals(True  ,$Value ,$Message ,Null ,'True'  ); }
+  Function False ($Value, $Message=''):Bool { Return $this->_Equals(False ,$Value ,$Message ,Null ,'False' ); }
+  Function Null  ($Value, $Message=''):Bool { Return $this->_Equals(Null  ,$Value ,$Message ,Null ,'Null'  ); }
+
+  Function Equals    ($Expected, $Actual, $Message='', $Comparer=Null):Bool { Return $this->_Equals    ($Expected, $Actual, $Message, $Comparer, 'Equals'    ); }
+  Function NotEquals ($Expected, $Actual, $Message='', $Comparer=Null):Bool { Return $this->_NotEquals ($Expected, $Actual, $Message, $Comparer, 'NotEquals' ); }
+
+  Function EqualsWithDelta($Expected, $Actual, $Delta, $Message='', $Comparer=Null):Bool
+  {
+    $Cmp=$this->_Comparer($Comparer);
+    If($Cmp InstanceOf Compare\T_Number)
+    {
+      $Cmp=Clone $Cmp;
+      $Cmp->Delta=$Delta;
+    }
+    ElseIf($Cmp InstanceOf Compare\T_Root)
+      $Cmp=$Cmp->With(['Delta'=>$Delta]);
+    Else
+      Throw New \InvalidArgumentException('Delta is not supported by this comparer');
+    Return $this->_Equals($Expected, $Actual, $Message, $Cmp, 'EqualsWithDelta');
+  }
+
+  //****************************************************************
+  // Strict comparison (kept from the trait for compatibility)
+
+  Function Same    ($Expected, $Actual, $Message=''):Bool { Return $this->Equals    ($Expected, $Actual, $Message, $this->_Identity()); }
+  Function NotSame ($Expected, $Actual, $Message=''):Bool { Return $this->NotEquals ($Expected, $Actual, $Message, $this->_Identity()); }
+
+  Protected Function _Identity():Compare\T_Identity { Return T_Compare::Identity(); }
+
+  //****************************************************************
+  // Failure reporting
+
+  Function _Fail($Message, String $Text='', String $Level='Error', String $Kind='Assert'):Bool
+  { //TODO: Need to add ex two arguments: actual, desired and path is need
+    $this->_SetFailed(True);
+
+    $Line='['.$Kind.'] failed'.($Message!==''? ': '.$Message:'');
+    $Item=$this->Log($Level, $Line);
+    If($Text!=='')
+      $Item->Add("\n".$Text);
+    $Item->BackTrace(1);
+    Return True;
+  }
+
+  // The one place that marks a check as failed (or clears it).
+  // The context contract is I_Failed::Failed_SetFailed; without a context
+  // the flag lives on the C_Assert object itself.
+  Protected Function _SetFailed($v):Self
+  {
+    If($this->Context)
+      $this->Context->Failed_SetFailed($v);
+    Else
+      $this->Failed=$v;
+    Return $this;
+  }
+
+  //****************************************************************
+
+  Protected Function _Comparer($Comparer):T_Compare
+  {
+    Return Match(True)
+    {
+      $Comparer===Null               =>$this->Comparer,
+      $Comparer InstanceOf T_Compare =>$Comparer,
+      Is_Array($Comparer)            =>T_Compare::Root($Comparer),
+      default                        =>Throw New \InvalidArgumentException('Comparer must be T_Compare, array or null'),
+    };
+  }
+}

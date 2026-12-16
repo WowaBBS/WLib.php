@@ -1,0 +1,9 @@
+<? NameSpace WLib\UnitTest;
+
+  // Common way to report a failed check. The method carries the interface
+  // prefix (Failed_), not the legacy SetFailed/Test_SetFailed names.
+  Interface I_Failed
+  {
+    Function Failed_SetFailed($v=True);
+  }
+?>

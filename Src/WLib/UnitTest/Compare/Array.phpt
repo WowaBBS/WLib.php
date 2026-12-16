@@ -29,16 +29,10 @@ Class T_Array Extends \WLib\UnitTest\T_Compare
     ForEach($Expected As $k=>$v)
     {
       $Sub=$Path===''? (String)$k : $Path.'.'.$k;
-      $Diff=$this->_CompareValue($v, $Actual[$k], (String)$k, $Sub, $Seen, $Root);
+      $Diff=$Root->ByField((String)$k)->_Diff($v, $Actual[$k], $Sub, $Seen, $Root);
       If($Diff!==Null)
         Return $Diff;
     }
     Return Null;
-  }
-
-  Protected Function _CompareValue($Expected, $Actual, String $Key, String $Path, Array &$Seen, T_Root $Root)
-  {
-    $Cmp=$Root->ByField($Key, $Path)?? $Root->ByType($Root->TypeName($Expected));
-    Return $Cmp->_Diff($Expected, $Actual, $Path, $Seen, $Root);
   }
 }

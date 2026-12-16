@@ -39,6 +39,20 @@ Class T_Compare
     Return $this->Diff($Expected, $Actual, $Path)===Null;
   }
 
+  // A leaf comparer is its own type/field comparer. T_Root overrides these
+  // with the rule tables; nested lookup is inherited from here.
+  Function ByType(String $Type):T_Compare { Return $this; }
+
+  Function ByField(String $Name):T_Compare { Return $this; }
+
+  Function ByPath(Array $Path):T_Compare
+  {
+    $Cmp=$this;
+    ForEach($Path As $Key)
+      $Cmp=$Cmp->ByField((String)$Key);
+    Return $Cmp;
+  }
+
   Function Format(Compare\T_Diff $Diff):String
   {
     Return $Diff->ToString();
@@ -51,6 +65,8 @@ Class T_Compare
   Static Function String  (Array $Args=[]):Compare\T_String  { Return New Compare\T_String  ($Args); }
   Static Function Array   (Array $Args=[]):Compare\T_Array   { Return New Compare\T_Array   ($Args); }
   Static Function Object  (Array $Args=[]):Compare\T_Object  { Return New Compare\T_Object  ($Args); }
+
+  Static Function Weak(T_Compare $Comparer):Compare\T_Weak { Return Compare\T_Weak::Get($Comparer); }
 
   Static Function Identity ():Compare\T_Identity { Return Compare\T_Root::DefaultTypes()['Identity' ]; }
   Static Function Any      ():Compare\T_Any      { Return Compare\T_Root::DefaultTypes()['Any'      ]; }

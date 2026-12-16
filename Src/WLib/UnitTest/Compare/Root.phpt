@@ -3,11 +3,16 @@ NameSpace WLib\UnitTest\Compare;
   $Loader->Load_Type('/UnitTest/Compare');
 
 //****************************************************************
-// Configured comparer: holds the rule tables and dispatches.
+// Configured comparer: a node of the rule tree.
 //
 //   $Types  - type name => comparer (overrides of DefaultTypes())
-//   $Fields - field/key  => comparer (name, path or '*'-pattern)
+//   $Fields - exact key => comparer; Fields['*'] is the fallback for an
+//             unlisted key. A dotted key is split into nested nodes,
+//             so 'Items.*.Qty' builds Items -> '*' -> Qty.
 //
+// Fields are inherited by nested values (like a CSS descendant rule)
+// until a nested T_Root starts its own scope. When no rule is found,
+// ByField returns the node itself (leaf fallback from T_Compare).
 // Default comparers are shared (DefaultTypes()) and created once per
 // process, so a comparison itself creates no objects.
 
@@ -17,8 +22,7 @@ Class T_Root Extends \WLib\UnitTest\T_Compare
   Static $DefaultRoot=Null; // shared default root
 
   Var $Types =[]; // type name => comparer, overrides of DefaultTypes()
-  Var $Fields=[]; // name/path/pattern => comparer
-  Var $Regex =[]; // pattern => compiled regex
+  Var $Fields=[]; // key => comparer; '*' => any unlisted key; 'A.B' => nested
 
   Function __Construct(Array $Args=[])
   {
@@ -67,18 +71,9 @@ Class T_Root Extends \WLib\UnitTest\T_Compare
     Return $this->Types[$Type]?? ($Default[$Type]?? $Default['Default']);
   }
 
-  Function ByField(String $Name, String $Path=''):?\WLib\UnitTest\T_Compare
+  Function ByField(String $Name):\WLib\UnitTest\T_Compare
   {
-    $Cmp=$Path!==''? ($this->Fields[$Path]?? Null):Null;
-    $Cmp??=$this->Fields[$Name]?? Null;
-    If($Cmp)
-      Return $Cmp;
-
-    $Candidate=$Path!==''? $Path:$Name;
-    ForEach($this->Fields As $Pattern=>$Cmp)
-      If(Str_Contains($Pattern, '*') && Preg_Match($this->_Regex($Pattern), $Candidate))
-        Return $Cmp;
-    Return Null;
+    Return $this->Fields[$Name]?? $this->Fields['*']?? Parent::ByField($Name);
   }
 
   Function TypeName($Value):String
@@ -101,8 +96,8 @@ Class T_Root Extends \WLib\UnitTest\T_Compare
 
   Function _Diff($Expected, $Actual, String $Path, Array &$Seen, T_Root $Root)
   {
-    $Cmp=$this->Fields['']?? $Root->ByType($Root->TypeName($Expected));
-    Return $Cmp->_Diff($Expected, $Actual, $Path, $Seen, $Root);
+    $Cmp=$this->ByType($this->TypeName($Expected));
+    Return $Cmp->_Diff($Expected, $Actual, $Path, $Seen, $this);
   }
 
   //****************************************************************
@@ -111,20 +106,15 @@ Class T_Root Extends \WLib\UnitTest\T_Compare
   Protected Function _ApplyArgs(Array $Args):Void
   {
     ForEach($Args As $Key=>$Value)
-      If(!In_Array($Key, ['Types', 'Fields', 'Skip', 'Type']))
+      If(!In_Array($Key, ['Types', 'Fields', 'Skip']))
         $this->_Option($Key, $Value);
-    ForEach(['Types', 'Fields', 'Skip', 'Type'] As $Key)
+    ForEach(['Types', 'Fields', 'Skip'] As $Key)
       If(IsSet($Args[$Key]))
         $this->_Option($Key, $Args[$Key]);
   }
 
   Protected Function _Option(String $Key, $Value):Void
   {
-    If($Key==='Type')
-    {
-      $this->Fields['']=Self::Cast($Value);
-      Return;
-    }
     Match($Key)
     {
       'Delta'        =>$this->_SetOption(['Int', 'Float']          , 'Delta'        , $Value),
@@ -132,9 +122,9 @@ Class T_Root Extends \WLib\UnitTest\T_Compare
       'CaseSensitive'=>$this->_SetOption(['String']               , 'CaseSensitive', $Value),
       'Trim'         =>$this->_SetOption(['String']               , 'Trim'         , $Value),
       'Identity'     =>$this->_SetOption(['Object']               , 'Identity'     , $Value),
-      'Types'        =>$this->_ApplyRules($this->Types , $Value),
-      'Fields'       =>$this->_ApplyRules($this->Fields, $Value),
-      'Skip'         =>$this->_ApplySkip ($Value),
+      'Types'        =>$this->_ApplyRules( $this->Types , $Value),
+      'Fields'       =>$this->_ApplyFields($this->Fields, $Value),
+      'Skip'         =>$this->_ApplySkip  ($Value),
       default        =>Null,
     };
   }
@@ -160,6 +150,34 @@ Class T_Root Extends \WLib\UnitTest\T_Compare
       $List[$Name]=$this->_MakeComparer($Rule);
   }
 
+  Protected Function _ApplyFields(Array &$List, Array $Rules):Void
+  {
+    ForEach($Rules As $Name=>$Rule)
+      $this->_SetField($List, Explode('.', (String)$Name), $Rule);
+  }
+
+  Protected Function _SetField(Array &$List, Array $Parts, $Rule):Void
+  {
+    $Key=Array_Shift($Parts);
+    If(!$Parts)
+    {
+      $List[$Key]=$this->_MakeComparer($Rule);
+      Return;
+    }
+    $Node=$List[$Key]?? Null;
+    If($Node)
+    {
+      If(!($Node InstanceOf T_Root))
+        Throw New \InvalidArgumentException('Field "'.$Key.'" is not a rule node');
+    }
+    Else
+    {
+      $Node=Self::Root(['Types'=>$this->Types]);
+      $List[$Key]=$Node;
+    }
+    $Node->_SetField($Node->Fields, $Parts, $Rule);
+  }
+
   Protected Function _ApplySkip(Array $Names):Void
   {
     ForEach($Names As $Name)
@@ -174,6 +192,12 @@ Class T_Root Extends \WLib\UnitTest\T_Compare
       Return $this->ByType($Rule);
     If(Is_Array($Rule))
     {
+      If(IsSet($Rule['Fields']) || IsSet($Rule['Types']))
+      {
+        $Args=$Rule;
+        $Args['Types']=Array_Merge($this->Types, $Args['Types']?? []);
+        Return Self::Root($Args);
+      }
       If(Is_Callable($Rule))
         Return Self::Call($Rule);
       Return Match(True)
@@ -195,18 +219,5 @@ Class T_Root Extends \WLib\UnitTest\T_Compare
     $Res=Clone $this;
     $Res->_ApplyArgs($Args);
     Return $Res;
-  }
-
-  //****************************************************************
-
-  Protected Function _Regex(String $Pattern):String
-  {
-    Return $this->Regex[$Pattern]??=$this->_MakeRegex($Pattern);
-  }
-
-  Protected Function _MakeRegex(String $Pattern):String
-  {
-    $Parts=Array_Map(Fn($v)=>$v==='*'? '[^.]+':Preg_Quote($v, '/'), Explode('.', $Pattern));
-    Return '/^'.Implode('\.', $Parts).'$/';
   }
 }

@@ -10,11 +10,13 @@
   $this->Load_Type('/UnitTest/Compare/Any'      );
   $this->Load_Type('/UnitTest/Compare/Cast'     );
   $this->Load_Type('/UnitTest/Compare/Identity' );
+  $this->Load_Type('/UnitTest/Compare/Weak'     );
 
-  Use WLib\UnitTest\T_Compare;
+  Use WLib\UnitTest\T_Compare          ;
   Use WLib\UnitTest\Compare\T_Number   ;
   Use WLib\UnitTest\Compare\T_String   ;
   Use WLib\UnitTest\Compare\T_Array    ;
+  Use WLib\UnitTest\Compare\T_Root     ;
   Use WLib\UnitTest\Compare\T_Identity ;
 
   Class Test_UnitTest_Compare Extends C_UnitTest_Case
@@ -66,26 +68,26 @@
       $this->Check('objects equal'                ,  $C->IsEqual($O1, $O2));
       $this->Check('objects differ'               , !$C->IsEqual($O1, $O3));
       $this->Check('object class differs'         , !$C->IsEqual($O1, New ArrayObject([])));
-      $this->Check('object identity'              , !(T_Compare::Root(['Fields'=>[''=>['Identity'=>True]]]))->IsEqual($O1, $O2));
+      $this->Check('object identity'              , !(T_Compare::Object(['Identity'=>True]))->IsEqual($O1, $O2));
 
       $A=New stdClass(); $A->self=$A;
       $B=New stdClass(); $B->self=$B;
       $this->Check('cyclic objects'               , $C->IsEqual($A, $B));
 
-      $this->Check('type cast'                    , (T_Compare::Root(['Fields'=>[''=>['Type'=>'Int']]]))->IsEqual('5', 5));
+      $this->Check('type cast'                    , T_Compare::Cast('Int')->IsEqual('5', 5));
     }
 
     Function TestRules()
     {
       $F=T_Compare::Root(['Fields'=>[
-        'Price'        =>['Delta'=>0.01],
-        'Items.*.Qty'  =>['Type'=>'Int'],
-        'Id'           =>Fn($e, $a)=> $e===$a? True:'ids differ',
-        'Debug'        =>['Skip'=>True],
+        'Price'       =>['Delta'=>0.01],
+        'Items.*.Qty' =>['Type'=>'Int'],
+        'Id'          =>Fn($e, $a)=> $e===$a? True:'ids differ',
+        'Debug'       =>['Skip'=>True],
       ]]);
       $this->Check('field delta ok'               ,  $F->IsEqual(['Price'=>10.0], ['Price'=>10.005]));
       $this->Check('field delta exceeded'         , !$F->IsEqual(['Price'=>10.0], ['Price'=>10.02]));
-      $this->Check('field wildcard cast'          ,  $F->IsEqual(['Items'=>[['Qty'=>'3'], ['Qty'=>4]]], ['Items'=>[['Qty'=>3], ['Qty'=>'4']]]));
+      $this->Check('path rule cast'               ,  $F->IsEqual(['Items'=>[['Qty'=>'3'], ['Qty'=>4]]], ['Items'=>[['Qty'=>3], ['Qty'=>'4']]]));
       $this->Check('field custom ok'              ,  $F->IsEqual(['Id'=>'x'], ['Id'=>'x']));
       $this->Check('field custom reason'          , !$F->IsEqual(['Id'=>'x'], ['Id'=>'y']));
       $this->Check('custom reason in text'        , Str_Contains($F->Format($F->Diff(['Id'=>'x'], ['Id'=>'y'])), 'ids differ'));
@@ -120,7 +122,7 @@
       $this->Check('ByType Array  is T_Array'     , $Root->ByType('Array'  ) InstanceOf $CA);
       $this->Check('ByType Bool   is T_Identity'  , $Root->ByType('Bool'   ) InstanceOf $CI);
       $this->Check('ByType unknown -> Default'    , $Root->ByType('Nope'   ) InstanceOf $CI);
-      $this->Check('ByField unknown is null'      , $Root->ByField('Unknown')===Null);
+      $this->Check('ByField fallback is self'     , $Root->ByField('Unknown')===$Root);
 
       $R1=T_Compare::Root();
       $R2=T_Compare::Root();
@@ -135,15 +137,42 @@
       $this->Check('Factory Call'                 , T_Compare::Call(Fn()=>True) InstanceOf \WLib\UnitTest\Compare\T_Call);
 
       $CmpF=T_Compare::Root(['Fields'=>[
-        'Qty'   =>T_Compare::Number(['Delta'=>0.5]),
+        'Qty'          =>T_Compare::Number(['Delta'=>0.5]),
         'Items.*.Price'=>['Delta'=>0.01],
       ]]);
       $this->Check('ByField returns the rule'     , $CmpF->ByField('Qty') InstanceOf $CN);
       $this->Check('ByField Delta is a field'     , $CmpF->ByField('Qty')->Delta===0.5);
-      $this->Check('ByField nested rule'          , $CmpF->ByField('Qty'   ,'Items.0.Qty'   )->Delta===0.5  );
-      $this->Check('ByField by pattern path'      , $CmpF->ByField('Price' ,'Items.2.Price' ) InstanceOf $CN);
-      $this->Check('ByField by pattern Delta'     , $CmpF->ByField('Price' ,'Items.2.Price' )->Delta===0.01 );
-      $this->Check('ByField name wins over path'  , $CmpF->ByField('Qty'   ,'Items.0.Price' )->Delta===0.5  );
+      $this->Check('ByField returns a node'       , $CmpF->ByField('Items') InstanceOf T_Root);
+      $this->Check('ByPath returns a node'        , $CmpF->ByPath(['Items','0']) InstanceOf T_Root);
+      $this->Check('ByPath returns a rule'        , $CmpF->ByPath(['Items','2','Price']) InstanceOf $CN);
+      $this->Check('ByPath rule Delta'            , $CmpF->ByPath(['Items','2','Price'])->Delta===0.01);
+      $this->Check('tree rule applies'            , $CmpF->IsEqual(['Items'=>[['Price'=>10.0]]], ['Items'=>[['Price'=>10.005]]]));
+      $this->Check('tree rule bounded'            , !$CmpF->IsEqual(['Items'=>[['Price'=>10.0]]], ['Items'=>[['Price'=>10.02]]]));
+
+      $CmpA=T_Compare::Root([
+        'Fields'=>[
+          'Qty'=>T_Compare::Number(['Delta'=>0.5]),
+          '*'  =>T_Compare::Number(['Delta'=>0.25]),
+        ],
+      ]);
+      $this->Check('ByField exact wins over fallback', $CmpA->ByField('Qty')->Delta===0.5);
+      $this->Check('ByField fallback rule'        , $CmpA->ByField('Other')->Delta===0.25);
+      $this->Check('fallback rule applied'        , $CmpA->IsEqual(['Other'=>10.0], ['Other'=>10.2]));
+
+      $CmpB=T_Compare::Root(['Fields'=>[
+        'Items.*'=>T_Compare::Number(['Delta'=>0.25]),
+      ]]);
+      $this->Check('fallback node applies at depth', $CmpB->IsEqual(['Items'=>[10.0]], ['Items'=>[10.2]]));
+
+      $Inherit=T_Compare::Root(['Fields'=>['Qty'=>T_Compare::Number(['Delta'=>0.01])]]);
+      $this->Check('rule applies at any depth'    , $Inherit->IsEqual(['Items'=>[['Qty'=>10.0]]], ['Items'=>[['Qty'=>10.005]]]));
+
+      $Override=T_Compare::Root(['Fields'=>[
+        'Qty'      =>T_Compare::Number(['Delta'=>0.01]),
+        'Items.Qty'=>T_Compare::Number(['Delta'=>0.5]),
+      ]]);
+      $this->Check('nested node overrides rule'   , $Override->IsEqual(['Items'=>['Qty'=>10.0]], ['Items'=>['Qty'=>10.4]]));
+      $this->Check('root rule outside nested node', $Override->IsEqual(['Qty'=>10.0], ['Qty'=>10.005]));
 
       $Str=T_Compare::String(['CaseSensitive'=>False]);
       $this->Check('child string standalone'      , $Str->IsEqual('a', 'A'));
@@ -151,6 +180,24 @@
       $this->Check('child number standalone'      , $Num->IsEqual(1.0, 1.05));
       $this->Check('child number standalone diff' , !$Num->IsEqual(1.0, 1.2));
       $this->Check('child format'                 , Str_Contains($Num->Format($Num->Diff(1.0, 1.2)), 'delta'));
+    }
+
+    Function TestWeak()
+    {
+      $Target=T_Compare::Root(['Fields'=>['Qty'=>T_Compare::Cast('Int')]]);
+      $Rule  =$Target->ByField('Qty');
+      $RuleRef=\WeakReference::Create($Rule);
+      $Weak=T_Compare::Weak($Target);
+      $Weak2=T_Compare::Weak($Target);
+
+      $this->Check('weak delegates'               , $Weak->IsEqual(['Qty'=>'3'], ['Qty'=>3]));
+      $this->Check('weak is cached'               , $Weak===$Weak2);
+
+      $Target=Null;
+      $Rule=Null;
+
+      $this->Check('weak target is gone'          , $Weak->IsEqual(1, 1)===False);
+      $this->Check('weak rule is collected'       , $RuleRef->Get()===Null);
     }
 
     Function TestIdentity()

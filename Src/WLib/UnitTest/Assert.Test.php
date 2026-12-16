@@ -52,7 +52,7 @@
       $Ctx->SetFailed(False);
       $this->CheckVal('Equals(1,1) passes'           , $A->Equals(1, 1)===False && !$Ctx->IsFailed);
       $this->CheckVal('Equals(1,"1") fails'          , $this->Quiet(Fn()=>$A->Equals(1, '1'))===True);
-      $this->CheckVal('Equals with comparer passes'  , $A->Equals(1, '1', '', ['Type'=>'Int'])===False);
+      $this->CheckVal('Equals with comparer passes'  , $A->Equals(1, '1', '', T_Compare::Cast('Int'))===False);
       $this->CheckVal('NotEquals(1,2) passes'        , $A->NotEquals(1, 2)===False);
       $this->CheckVal('NotEquals(1,1) fails'         , $this->Quiet(Fn()=>$A->NotEquals(1, 1))===True);
       $Ctx->SetFailed(False);

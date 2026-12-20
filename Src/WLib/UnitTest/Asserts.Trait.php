@@ -10,7 +10,7 @@ Trait Trait_UnitTest_Asserts
 {
   Function _Assert():\WLib\UnitTest\C_Assert
   {
-    Return \WLib\UnitTest\C_Assert::Get()->SetContext($this);
+    Return \WLib\UnitTest\C_Assert::Get();
   }
 
   Function Assert                ($Assertion                 ,$Message='') { Return $this->_Assert()->Ok              ($Assertion                 ,$Message); }

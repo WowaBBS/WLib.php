@@ -32,7 +32,7 @@ Class T_Weak Extends \WLib\UnitTest\T_Compare
     $Cmp=$this->Ref?->Get();
     If(!$Cmp)
       Return T_Diff::Make($Path, $Expected, $Actual, 'weak comparer is gone');
-    Return $Cmp->_Diff($Expected, $Actual, $Path, $Seen, $Root);
+    Return $Cmp->_Compare($Expected, $Actual, $Path, $Seen, $Root);
   }
 
   Function ByType(String $Type):\WLib\UnitTest\T_Compare

@@ -1,0 +1,119 @@
+<?
+NameSpace WLib\UnitTest\Expect;
+  Use \WLib\UnitTest\T_Expect As TExpect;
+
+  $Loader->Parent_Class('/Object');
+  $Loader->Load_Type('/UnitTest/Expect');
+
+  $Loader->Load_Type('/UnitTest/Expect/Logic/And');
+  $Loader->Load_Type('/UnitTest/Expect/Logic/Or');
+  $Loader->Load_Type('/UnitTest/Expect/Logic/Not');
+  $Loader->Load_Type('/UnitTest/Expect/Value/Contains');
+  $Loader->Load_Type('/UnitTest/Expect/Value/Predicate');
+  $Loader->Load_Type('/UnitTest/Expect/Type/Is');
+  $Loader->Load_Type('/UnitTest/Expect/Type/InstanceOf');
+  $Loader->Load_Type('/UnitTest/Expect/String/Regex');
+  $Loader->Load_Type('/UnitTest/Expect/String/StringContains');
+  $Loader->Load_Type('/UnitTest/Expect/Array/HasKey');
+  $Loader->Load_Type('/UnitTest/Expect/Array/ArrayContains');
+  $Loader->Load_Type('/UnitTest/Expect/Number/Positive');
+  $Loader->Load_Type('/UnitTest/Expect/Compare/Equals');
+  $Loader->Load_Type('/UnitTest/Expect/Compare/NotEquals');
+  $Loader->Load_Type('/UnitTest/Expect/Compare/Greater');
+  $Loader->Load_Type('/UnitTest/Expect/Compare/GreaterOrEqual');
+  $Loader->Load_Type('/UnitTest/Expect/Compare/Less');
+  $Loader->Load_Type('/UnitTest/Expect/Compare/LessOrEqual');
+  $Loader->Load_Type('/UnitTest/Expect/Compare/Between');
+
+//****************************************************************
+// Factory for T_Expect trees. Classes are registered by their Type,
+// Name and Names constants; both Latin names and symbols work, with
+// an optional Type. prefix. Register() adds a custom Expect class.
+
+Class C_Factory Extends \C_Object
+{
+  Var $Names=[]; // lowercase alias => class
+  Var $Ready=False;
+
+  Static Function Get():Self
+  {
+    Static $Res=\WLib\Object\C_Loader::Get()->Get_Singleton('/UnitTest/Expect/Factory');
+    Return $Res;
+  }
+
+  Function _Init(Array $Args=[])
+  {
+    Parent::_Init($Args);
+  }
+
+  Function DefaultClasses():Array
+  {
+    Return [
+      Logic\T_And              ::class,
+      Logic\T_Or               ::class,
+      Logic\T_Not              ::class,
+      Value\T_Contains         ::class,
+      Value\T_Predicate        ::class,
+      Type\T_Is                ::class,
+      Type\T_InstanceOf        ::class,
+      String\T_Regex           ::class,
+      String\T_StringContains  ::class,
+      Array\T_HasKey           ::class,
+      Array\T_ArrayContains    ::class,
+      Number\T_Positive        ::class,
+      Compare\T_Equals         ::class,
+      Compare\T_NotEquals      ::class,
+      Compare\T_Greater        ::class,
+      Compare\T_GreaterOrEqual ::class,
+      Compare\T_Less           ::class,
+      Compare\T_LessOrEqual    ::class,
+      Compare\T_Between        ::class,
+    ];
+  }
+
+  Function Init():Void
+  {
+    If($this->Ready)
+      Return;
+    $this->Ready=True;
+    ForEach($this->DefaultClasses() As $Class)
+      $this->Register($Class);
+  }
+
+  Function Register(String $Class):Void
+  {
+    If(!Is_Subclass_Of($Class, TExpect::class))
+      Throw New \InvalidArgumentException('Expect class must extend T_Expect: '.$Class);
+    $Type =$Class::Type;
+    $Name =$Class::Name;
+    $Names=$Class::Names;
+    If(!Is_String($Name) || $Name==='')
+      Throw New \InvalidArgumentException('Expect class Name constant is required: '.$Class);
+    $this->_Add($Name, $Class);
+    ForEach($Names As $Alias)
+      $this->_Add($Alias, $Class);
+    If($Type!=='')
+    {
+      $this->_Add($Type.'.'.$Name, $Class);
+      ForEach($Names As $Alias)
+        $this->_Add($Type.'.'.$Alias, $Class);
+    }
+  }
+
+  Protected Function _Add(String $Name, String $Class):Void
+  {
+    $this->Names[StrToLower($Name)]=$Class;
+  }
+
+  Function FromArray(Array $Spec):TExpect
+  {
+    $this->Init();
+    $Name=Array_Shift($Spec);
+    If(!Is_String($Name))
+      Throw New \InvalidArgumentException('Expectation name must be a string');
+    $Class=$this->Names[StrToLower($Name)]?? Null;
+    If(!$Class)
+      Throw New \InvalidArgumentException('Unknown expectation '.$Name);
+    Return $Class::Create($Spec);
+  }
+}

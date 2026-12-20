@@ -29,7 +29,7 @@ Class T_Array Extends \WLib\UnitTest\T_Compare
     ForEach($Expected As $k=>$v)
     {
       $Sub=$Path===''? (String)$k : $Path.'.'.$k;
-      $Diff=$Root->ByField((String)$k)->_Diff($v, $Actual[$k], $Sub, $Seen, $Root);
+      $Diff=$Root->ByField((String)$k)->_Compare($v, $Actual[$k], $Sub, $Seen, $Root);
       If(!$Diff->IsEqual())
         Return $Diff;
     }

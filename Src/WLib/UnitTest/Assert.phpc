@@ -14,6 +14,8 @@ $Loader->Load_Type('/UnitTest/Compare/Cast'     );
 $Loader->Load_Type('/UnitTest/Compare/Identity' );
 $Loader->Load_Type('/UnitTest/Compare/Weak'     );
 
+$Loader->Load_Class('/UnitTest/Expect/Factory');
+
 //****************************************************************
 // Assertions as an object. Methods are named without the "Assert"
 // prefix: True(), False(), Null(), Equals(), Same(), NotSame()...
@@ -33,7 +35,6 @@ Class C_Assert Extends \C_Object
 {
   Var $Context  =Null; // I_Failed or Null
   Var $Comparer =Null; // T_Compare
-  Var $Failed   =False;
 
   Function _Init(Array $Args)
   {
@@ -75,8 +76,6 @@ Class C_Assert Extends \C_Object
   {
     Return $this->_SetFailed(False);
   }
-
-  Function IsFailed():Bool { Return $this->Failed; }
 
   //****************************************************************
   // Core comparison
@@ -155,14 +154,10 @@ Class C_Assert Extends \C_Object
   }
 
   // The one place that marks a check as failed (or clears it).
-  // The context contract is I_Failed::Failed_SetFailed; without a context
-  // the flag lives on the C_Assert object itself.
+  // The context is prepared by the test runner and owns the flag.
   Protected Function _SetFailed($v):Self
   {
-    If($this->Context)
-      $this->Context->Failed_SetFailed($v);
-    Else
-      $this->Failed=$v;
+    $this->Context?->Failed_SetFailed($v);
     Return $this;
   }
 

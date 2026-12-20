@@ -16,6 +16,7 @@
   Use WLib\UnitTest\Compare\T_Number   ;
   Use WLib\UnitTest\Compare\T_String   ;
   Use WLib\UnitTest\Compare\T_Array    ;
+  Use WLib\UnitTest\Compare\T_Diff     ;
   Use WLib\UnitTest\Compare\T_Root     ;
   Use WLib\UnitTest\Compare\T_Identity ;
 
@@ -56,14 +57,14 @@
 
       $D1=$C->Diff(['a'=>1], ['a'=>2]);
 
-      $this->Check('diff is T_Diff'               , $D1 InstanceOf \WLib\UnitTest\Compare\T_Diff);
+      $this->Check('diff is T_Diff'               , $D1 InstanceOf T_Diff);
       $this->Check('diff has path'                , $D1->Path==='a');
 
       $D2=$C->Diff(['a'=>1], ['a'=>1]);
 
-      $this->Check('equal diff is T_Diff'         , $D2 InstanceOf \WLib\UnitTest\Compare\T_Diff);
+      $this->Check('equal diff is T_Diff'         , $D2 InstanceOf T_Diff);
       $this->Check('equal diff state True'        , $D2->State===True);
-      $this->Check('equal diff is shared'         , $C->Diff(1, 1)===\WLib\UnitTest\Compare\T_Diff::Equal());
+      $this->Check('equal diff is shared'         , $C->Diff(1, 1)===T_Diff::Equal());
 
       $D3=$C->Diff(['a'=>1], ['a'=>1, 'b'=>2]);
 
@@ -239,7 +240,7 @@
       $this->Check('Identity: NaN identical'      , $Id->IsEqual(NAN, NAN));
       $this->Check('Identity: INF vs -INF differ' , !$Id->IsEqual(INF, -INF));
       $IE=$Id->Diff(1, 1);
-      $this->Check('Identity equal is T_Diff'     , $IE InstanceOf \WLib\UnitTest\Compare\T_Diff && $IE->State===True);
+      $this->Check('Identity equal is T_Diff'     , $IE InstanceOf T_Diff && $IE->State===True);
       $A=1.0000000000000002; $B=1.0000000000000004;
       $ND=$Root->ByType('Float')->Diff($A, $B);
       $this->Check('Number float debug on diff'   , IsSet($ND->Debug['Bin']));
@@ -250,7 +251,7 @@
       $DId=$Id->Diff(1, 2);
       $this->Check('Identity diff level Error'    , $DId->Level==='Error');
       $IId=$Id->Identical(1, '1');
-      $this->Check('Identical returns T_Diff'     , $IId InstanceOf \WLib\UnitTest\Compare\T_Diff);
+      $this->Check('Identical returns T_Diff'     , $IId InstanceOf T_Diff);
       $this->Check('Identical state Null'         , $IId->State===Null);
       $this->Check('Identical state True'         , $Id->Identical(1, 1)->State===True);
       $this->Check('Identity rule by name'        , (T_Compare::Root(['Fields'=>['Id'=>'Identity']]))->IsEqual(['Id'=>1], ['Id'=>1]));

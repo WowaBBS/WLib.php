@@ -35,6 +35,15 @@ Class T_Compare
   {
     $Seen=[];
     $Root=$this InstanceOf Compare\T_Root? $this:Compare\T_Root::Default();
+    Return $this->_Compare($Expected, $Actual, $Path, $Seen, $Root);
+  }
+
+  // Every value comparison goes through here: an expected T_Expect
+  // object defines the comparison itself; otherwise the comparer runs.
+  Function _Compare($Expected, $Actual, String $Path, Array &$Seen, Compare\T_Root $Root):Compare\T_Diff
+  {
+    If($Expected InstanceOf T_Expect)
+      Return $Expected->Match($Actual, $Path, $Root);
     Return $this->_Diff($Expected, $Actual, $Path, $Seen, $Root);
   }
 

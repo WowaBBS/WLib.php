@@ -13,6 +13,7 @@
     {
       $Assert=\WLib\UnitTest\C_Assert::Get();
       $Old   =$Assert->GetContext();
+      $Assert->SetContext($this->Test_GetContext());
       $Res   =$this->AssertTrue($Cond, $Name);
       $Assert->SetContext($Old);
       Return $Res;
@@ -80,12 +81,8 @@
       $Ctx->SetFailed(True);
       $A->Reset();
       $this->CheckVal('Reset clears context'         , !$Ctx->IsFailed);
-      $A->SetContext($Case);
-      $Ctx->Failed_SetFailed(True);
-      $A->Reset();
-      $this->CheckVal('Reset with Case context'      , !$Ctx->IsFailed);
       $this->CheckVal('Context implements I_Failed'  , $Ctx InstanceOf \WLib\UnitTest\I_Failed);
-      $this->CheckVal('Case implements I_Failed'     , $Case InstanceOf \WLib\UnitTest\I_Failed);
+      $this->CheckVal('Case is not I_Failed'         , !($Case InstanceOf \WLib\UnitTest\I_Failed));
       $Ctx->SetFailed(True);
       $A->Reset();
       $this->CheckVal('legacy SetFailed still works' , !$Ctx->IsFailed);
@@ -119,6 +116,7 @@
     {
       $Case=$this->Create_Object('/UnitTest/Case');
       $Ctx =$Case->Test_GetContext();
+      $Old =C_Assert::Get()->GetContext();
 
       $Ctx->SetFailed(False);
       StaticAssert::SetContext($Ctx);
@@ -131,7 +129,7 @@
       $this->CheckVal('static comparer applied'      , StaticAssert::Equals(0.1+0.2, 0.3)===False);
       StaticAssert::Comparer(T_Compare::Root());
 
-      StaticAssert::SetContext(Null);
+      StaticAssert::SetContext($Old);
       $Case->Dispose();
     }
 
@@ -139,6 +137,8 @@
     {
       $Case=$this->Create_Object('/UnitTest/Case');
       $Ctx =$Case->Test_GetContext();
+      $Old =C_Assert::Get()->GetContext();
+      C_Assert::Get()->SetContext($Ctx);
 
       $Ctx->SetFailed(False);
       $this->CheckVal('AssertTrue(True) passes'      , $Case->AssertTrue(True)===False && !$Ctx->IsFailed);
@@ -154,7 +154,7 @@
       $Ctx->SetFailed(False);
       $this->CheckVal('AssertEqualsWithDelta'        , $Case->AssertEqualsWithDelta(0.1+0.2, 0.3, 1e-9)===False);
 
-      C_Assert::Get()->SetContext(Null);
+      C_Assert::Get()->SetContext($Old);
       $Case->Dispose();
     }
   }

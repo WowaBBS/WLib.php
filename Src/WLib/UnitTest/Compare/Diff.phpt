@@ -10,6 +10,7 @@ NameSpace WLib\UnitTest\Compare;
 // the other fields keep their defaults.
 //
 //   Level  - "Error" or "Warning" for the test log
+//   Reason - String or an array of message parts for the logger
 //   Debug  - extra diagnostics (float bits, type info)
 
 Class T_Diff
@@ -37,7 +38,7 @@ Class T_Diff
 
   Static Function Equal():Self { Return Self::$Equal??=New Self(['State'=>True]); }
 
-  Static Function Make(String $Path, $Expected, $Actual, String $Reason, $State=False, Array $Debug=[]):Self
+  Static Function Make(String $Path, $Expected, $Actual, $Reason, $State=False, Array $Debug=[]):Self
   {
     $Level=$State===Null? 'Warning':'Error';
     Return New Self([
@@ -56,20 +57,47 @@ Class T_Diff
   Function ToString():String
   {
     $Where=$this->Path!==''? 'at "'.$this->Path.'"':'(root)';
-    Return $Where.': '.$this->Reason
-      .'; expected '.$this->_Print($this->Expected)
-      .', actual '  .$this->_Print($this->Actual);
+    $Parts=[$Where, ': '];
+    $Parts=Array_Merge($Parts, $this->_Reason());
+    $Parts[]='; expected ';
+    $Parts=Array_Merge($Parts, $this->_Print($this->Expected));
+    $Parts[]=', actual ';
+    $Parts=Array_Merge($Parts, $this->_Print($this->Actual));
+    Return $this->_Format($Parts);
   }
 
-  Protected Function _Print($Value):String
+  Protected Function _Reason():Array
   {
+    Return Is_Array($this->Reason)? $this->Reason:[$this->Reason];
+  }
+
+  Protected Function _Format(Array $Parts):String
+  {
+    $Loader=\WLib\Object\C_Loader::Get();
+    $Stream=$Loader->Create_Object('/Stream/String');
+    $Format=$Loader->Create_Object('/Log/Format', [
+      'Stream'=>$Stream,
+      'Buffer'=>False,
+    ]);
+    $Format->Write(...$Parts);
+    Return $Stream->Buffer;
+  }
+
+  Protected Function _Print($Value):Array
+  {
+    If($Value InstanceOf \WLib\UnitTest\T_Expect)
+      Return $Value->Describe();
     If(Is_Object($Value))
-      Return Get_Class($Value);
+      Return [Get_Class($Value)];
     If(Is_Array($Value))
-      Return 'array('.Count($Value).')';
-    $Res=Var_Export($Value, True);
-    If(StrLen($Res)>80)
-      $Res=SubStr($Res, 0, 77).'...';
-    Return $Res;
+      Return ['array(', Count($Value), ')'];
+    If(Is_String($Value))
+    {
+      $Res=$Value;
+      If(StrLen($Res)>80)
+        $Res=SubStr($Res, 0, 77).'...';
+      Return [$Res];
+    }
+    Return [$Value];
   }
 }

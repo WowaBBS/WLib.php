@@ -97,7 +97,7 @@ Class T_Root Extends \WLib\UnitTest\T_Compare
   Function _Diff($Expected, $Actual, String $Path, Array &$Seen, T_Root $Root):T_Diff
   {
     $Cmp=$this->ByType($this->TypeName($Expected));
-    Return $Cmp->_Diff($Expected, $Actual, $Path, $Seen, $this);
+    Return $Cmp->_Compare($Expected, $Actual, $Path, $Seen, $this);
   }
 
   //****************************************************************

@@ -22,7 +22,7 @@ Class T_Cast Extends \WLib\UnitTest\T_Compare
     $Expected =$this->_Cast($Expected ,$this->Type);
     $Actual   =$this->_Cast($Actual   ,$this->Type);
 
-    Return $Root->ByType($this->Type)->_Diff($Expected, $Actual, $Path, $Seen, $Root);
+    Return $Root->ByType($this->Type)->_Compare($Expected, $Actual, $Path, $Seen, $Root);
   }
 
   Protected Function _Cast($Value, String $Type)

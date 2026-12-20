@@ -13,7 +13,7 @@
       $F->_Seq($t, 'Zero', 0, Self::Class);
 
       $Res=SubStr(Pack('Jn', $t>>14, $t>>2), 2).$F->Random($Rnd, 8);
-      $Res[8]=Chr(Ord($Res[8])&0xF | $t<<4);
+      $Res[8]=@Chr(Ord($Res[8])&0xF | $t<<4);
       
       Return Self::_Make($Res);
     }

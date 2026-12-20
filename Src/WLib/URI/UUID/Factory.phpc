@@ -68,7 +68,7 @@
       Return Null;
     }
   
-    Function FromBinary(String $Binary, String $Class=Null): UUID
+    Function FromBinary(String $Binary, ?String $Class=Null): UUID
     {
       $Class??=Family::GetClass($Binary);
       $Class=$this->GetStruct($Class);

@@ -22,6 +22,12 @@
       $this->Attr_Init($this->Attr);
     }
     
+    Function _Dispose()
+    {
+      $this->Attr->Dispose(); $this->Attr=null;
+      Parent::_Dispose();
+    }
+    
     Function Load($Path, $Args=[])
     {
       $Offset =$Args['Offset' ]?? 0     ;
@@ -207,6 +213,15 @@
     Public Function OffsetSet    ($k ,$v):Void  { $this->Log('Fatal', 'Unsupported'); }
     Public Function OffsetUnset  ($k    ):Void  { $this->Log('Fatal', 'Unsupported'); }
     
+  //****************************************************************
+  // Debug
+
+    Function _Debug_Info(Array &$Res)
+    {
+      UnSet($Res['Attr']);
+      Parent::_Debug_Info($Res);
+    }
+
   //****************************************************************
   }
 ?>

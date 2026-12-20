@@ -12,6 +12,12 @@
       $this->Test_Register_Argument_Name_Value('Factory', $this->GetFactory());
     }
     
+    Function _Dispose()
+    {
+      $this->Factory->Dispose(); $this->Factory=null;
+      Parent::_Dispose();
+    }
+    
     Function GetFactory() { Return $this->Factory; }
     
     Function TestCanGenerateValid($Factory)

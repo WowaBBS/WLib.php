@@ -1,7 +1,7 @@
 <?
   Include '_Using.php';
 
-  $Loader->Load_Type('/Debug/Table'); Use T_Debug_Table As Table;  
+  $Loader->Load_Lib('/Debug/Format' ); Use \WLib\Debug\Format As Debug;  
   
   $FS=$Factory->Create('System');
 
@@ -14,6 +14,5 @@
   ForEach($FS[RealPath(__DIR__.'/..')]->Call('List')As $Item)
     $List[]=$Item->Get($Attr);
   $List[]=$FS['Unexists']->Get($Attr);
-  $FS->Log('Debug', 'List:', Table::Cr($List));
-
-  $Loader->Dispose();
+  $FS->Log('Debug', 'List:', Debug::Table($List));
+  $FS->Dispose();

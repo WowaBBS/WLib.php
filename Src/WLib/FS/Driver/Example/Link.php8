@@ -36,6 +36,8 @@
     $FS['a/x'          ]->Remove();
     $FS['a'            ]->Remove();
   }
+
+  $FS->Dispose();
   
 # SymLink ('TestFile.txt', 'SymLink.txt'  );
 # Link    ('TestFile.txt', 'HardLink.txt' );
@@ -50,5 +52,3 @@
 # RmDir('b');
 
   ChDir($OldCwd);
-
-  $Loader->Dispose();

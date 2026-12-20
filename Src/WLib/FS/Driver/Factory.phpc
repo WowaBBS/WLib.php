@@ -4,7 +4,11 @@
  
   Class C_FS_Driver_Factory Extends C_Object
   {
-  //Function _Init($Args) { Parent::_Init($Args); }
+    Function _Init($Args)
+    {
+      $this->Object_GetLoader()->UnMark($this); //TODO: UnMark
+      Parent::_Init($Args);
+    }
   
     Function Create($Type='System', $Args=[])
     {

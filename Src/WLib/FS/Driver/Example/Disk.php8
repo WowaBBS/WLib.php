@@ -6,5 +6,4 @@
 //TODO:
 # $FS->Log('Debug', 'Disk/File:'    )->Dump($FS[__FILE__  ]->Get(['Disk_Total', 'Disk_Free', 'Disk_Used']));
 # $FS->Log('Debug', 'Disk/Unknown:' )->Dump($FS['Unknown' ]->Get(['Disk_Total', 'Disk_Free', 'Disk_Used']));
-
-  $Loader->Dispose();
+  $FS->Dispose();

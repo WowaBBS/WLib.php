@@ -160,6 +160,7 @@
         $Tests[]=[
           'Name'  =>$Method->GetShortName(),
           'Method'=>$Method,
+          'Invoke'=>Static Fn(Array $Args)=>$Method->InvokeArgs($Object, $Args),
         ];
       Return [
         'Name' =>$Class->GetName(),
@@ -199,7 +200,7 @@
             Continue;
           }
 
-          $Ok=$this->_InvokeMethod($Object, $Method, $Args);
+          $Ok=$this->_InvokeMethod($Test['Invoke'], $Args);
 
           $this->Report_End(New TReport(['Type'=>'Method', 'Name'=>$Method_Name, 'Passed'=>$Ok]));
           If(!$Ok)
@@ -209,14 +210,14 @@
         $this->Report_End(New TReport(['Type'=>'Case', 'Name'=>$CaseName, 'Passed'=>$CasePassed]));
     }
 
-    Protected Function _InvokeMethod($Object, ReflectionMethod $Method, Array $Args):Bool
+    Protected Function _InvokeMethod(Callable $Invoke, Array $Args):Bool
     {
       $OldExpectException=$this->ExpectException;
       Try
       {
         $this->IsFailed=False;
         $Ok=False;
-        $Method->InvokeArgs($Object, $Args);
+        $Invoke($Args);
         If(!$this->ExpectException)
           $Ok=!$this->IsFailed;
       }

@@ -143,16 +143,32 @@
       Return $Args;
     }
 
+    Protected Function _BuildCase($Object):Array
+    {
+      $Class=New ReflectionClass($Object);
+      $Tests=[];
+      ForEach($this->_GetTestMethods($Class) As $Method)
+        $Tests[]=[
+          'Name'  =>$Method->GetShortName(),
+          'Method'=>$Method,
+        ];
+      Return [
+        'Name' =>$Class->GetName(),
+        'Tests'=>$Tests,
+      ];
+    }
+
     Protected Function RunTest_Core($Object)
     {
-        $Class=New ReflectionClass($Object);
-        $CaseName=$Class->GetName();
+        $Case=$this->_BuildCase($Object);
+        $CaseName=$Case['Name'];
         $this->Report_Begin(New TReport(['Type'=>'Case', 'Name'=>$CaseName]));
         $CasePassed=True;
 
-        ForEach($this->_GetTestMethods($Class) As $Method)
+        ForEach($Case['Tests'] As $Test)
         {
-          $Method_Name=$Method->GetShortName();
+          $Method=$Test['Method'];
+          $Method_Name=$Test['Name'];
 
           $this->Report_Begin(New TReport(['Type'=>'Method', 'Name'=>$Method_Name]));
 

@@ -172,36 +172,7 @@
             Continue;
           }
 
-          $OldExpectException=$this->ExpectException;
-          Try
-          {
-            $this->IsFailed=False;
-            $Ok=False;
-            $Method->InvokeArgs($Object, $Args);
-            If(!$this->ExpectException)
-              $Ok=!$this->IsFailed;
-          }
-          Catch(Throwable $e)
-          {
-            $ExceptionResult=New TReport([
-              'Type'     =>'Exception',
-              'Name'     =>Get_Class($e),
-              'Message'  =>$e->GetMessage(),
-              'Exception'=>$e,
-            ]);
-            $this->Report_Begin($ExceptionResult);
-            If($this->ExpectException && ($e InstanceOf $this->ExpectException))
-            {
-              $Ok=!$this->IsFailed;
-              $ExceptionResult->Passed=True;
-            }
-            Else
-            {
-              $ExceptionResult->Passed=False;
-            }
-            $this->Report_End($ExceptionResult);
-          }
-          $this->ExpectException=$OldExpectException;
+          $Ok=$this->_InvokeMethod($Object, $Method, $Args);
 
           $this->Report_End(New TReport(['Type'=>'Method', 'Name'=>$Method_Name, 'Passed'=>$Ok]));
           If(!$Ok)
@@ -210,4 +181,40 @@
 
         $this->Report_End(New TReport(['Type'=>'Case', 'Name'=>$CaseName, 'Passed'=>$CasePassed]));
     }
+
+    Protected Function _InvokeMethod($Object, ReflectionMethod $Method, Array $Args):Bool
+    {
+      $OldExpectException=$this->ExpectException;
+      Try
+      {
+        $this->IsFailed=False;
+        $Ok=False;
+        $Method->InvokeArgs($Object, $Args);
+        If(!$this->ExpectException)
+          $Ok=!$this->IsFailed;
+      }
+      Catch(Throwable $e)
+      {
+        $ExceptionResult=New TReport([
+          'Type'     =>'Exception',
+          'Name'     =>Get_Class($e),
+          'Message'  =>$e->GetMessage(),
+          'Exception'=>$e,
+        ]);
+        $this->Report_Begin($ExceptionResult);
+        If($this->ExpectException && ($e InstanceOf $this->ExpectException))
+        {
+          $Ok=!$this->IsFailed;
+          $ExceptionResult->Passed=True;
+        }
+        Else
+        {
+          $ExceptionResult->Passed=False;
+        }
+        $this->Report_End($ExceptionResult);
+      }
+      $this->ExpectException=$OldExpectException;
+      Return $Ok;
+    }
+
   }

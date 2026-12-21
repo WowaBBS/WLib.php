@@ -168,6 +168,7 @@
           'Name'      =>$Method->GetShortName(),
           'Parameters'=>$Parameters,
           'Invoke'    =>Static Fn(Array $Args)=>$Method->InvokeArgs($Object, $Args),
+          'Depends'   =>[],
         ];
       }
       Return [
@@ -176,6 +177,20 @@
         'Tags'  =>[],
         'Tests' =>$Tests,
       ];
+    }
+
+    Protected Function _Visit(String $Name, Array $ByName, Array &$Order, Array &$Visited):Void
+    {
+      If(IsSet($Visited[$Name]))
+        Return;
+      $Visited[$Name]=True;
+      If(IsSet($ByName[$Name]))
+      {
+        ForEach($ByName[$Name]['Depends'] As $Depend)
+          If(IsSet($ByName[$Depend]))
+            $this->_Visit($Depend, $ByName, $Order, $Visited);
+        $Order[]=$Name;
+      }
     }
 
     Protected Function RunTest_Core($Object)
@@ -191,12 +206,44 @@
         ]));
         $CasePassed=True;
 
+        $ByName=[];
         ForEach($Case['Tests'] As $Test)
+          $ByName[$Test['Name']]=$Test;
+
+        $Order=[]; $Visited=[];
+        ForEach(Array_Keys($ByName) As $Name)
+          $this->_Visit($Name, $ByName, $Order, $Visited);
+
+        $Results=[];
+        ForEach($Order As $Name)
         {
-          $Method_Name=$Test['Name'];
+          $Test=$ByName[$Name];
+          $Method_Name=$Name;
           $Skip=Array_Key_Exists('Skip', $Test)? $Test['Skip']:False;
           $Groups=Array_Key_Exists('Groups', $Test)? $Test['Groups']:[];
           $Tags=Array_Key_Exists('Tags', $Test)? $Test['Tags']:[];
+          $Depends=Array_Key_Exists('Depends', $Test)? $Test['Depends']:[];
+
+          If(!$Skip)
+            ForEach($Depends As $Depend)
+            {
+              If(!IsSet($ByName[$Depend]))
+              {
+                $Skip='Unknown dependency: '.$Depend;
+                Break;
+              }
+              If(!IsSet($Results[$Depend]))
+              {
+                $Skip='Dependency not finished: '.$Depend;
+                Break;
+              }
+              $Result=$Results[$Depend];
+              If($Result['Skipped'] || !$Result['Passed'])
+              {
+                $Skip='Dependency failed: '.$Depend;
+                Break;
+              }
+            }
 
           If($Skip)
           {
@@ -207,6 +254,7 @@
               'Type'=>'Method', 'Name'=>$Method_Name, 'Passed'=>True, 'Skipped'=>True,
               'Message'=>Is_String($Skip)? $Skip:'', 'Groups'=>$Groups, 'Tags'=>$Tags,
             ]));
+            $Results[$Method_Name]=['Passed'=>True, 'Skipped'=>True];
             Continue;
           }
 
@@ -230,6 +278,7 @@
             $this->Report_End($ExceptionResult);
             $this->Report_End(New TReport(['Type'=>'Method', 'Name'=>$Method_Name, 'Passed'=>False]));
             $CasePassed=False;
+            $Results[$Method_Name]=['Passed'=>False, 'Skipped'=>False];
             Continue;
           }
 
@@ -241,6 +290,7 @@
           ]));
           If(!$Ok)
             $CasePassed=False;
+          $Results[$Method_Name]=['Passed'=>$Ok, 'Skipped'=>False];
         }
 
         $this->Report_End(New TReport([

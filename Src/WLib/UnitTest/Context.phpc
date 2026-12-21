@@ -191,7 +191,10 @@
 
           $this->Report_Begin(New TReport(['Type'=>'Method', 'Name'=>$Method_Name]));
 
-          $Args=$this->_GetMethodArgs($Test['Parameters']);
+          If(Array_Key_Exists('Args', $Test))
+            $Args=$Test['Args'];
+          Else
+            $Args=$this->_GetMethodArgs($Test['Parameters']);
           If($Args===False)
           {
             $ExceptionResult=New TReport([

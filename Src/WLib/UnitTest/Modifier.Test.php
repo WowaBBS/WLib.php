@@ -23,6 +23,7 @@
 
         Function Test_A() { $this->Ran[]='A'; }
         Function Test_B() { $this->Ran[]='B'; }
+        Function Test_WithArgs($Value) { $this->Ran[]=$Value; }
       };
       $Ctx=$Loader->Create_Object('/UnitTest/Context');
       $Reporter=New \WLib\UnitTest\Report\C_Memory();
@@ -35,7 +36,11 @@
           $Res=[];
           ForEach($Case['Tests'] As $Test)
             If($Test['Name']!=='Test_B')
+            {
+              If($Test['Name']==='Test_WithArgs')
+                $Test['Args']=['X'];
               $Res[]=$Test;
+            }
           $Case['Tests']=$Res;
           Return $Case;
         }
@@ -48,8 +53,9 @@
         If($Event['Type']==='Method' && $Event['Event']==='End')
           $Ends[]=$Event['Name'];
 
-      $this->Check('Modifier removed Test_B'    , $Sample->Ran===['A']);
-      $this->Check('Modifier changed report'    , $Ends===['Test_A']);
+      $this->Check('Modifier removed Test_B'    , $Sample->Ran===['A', 'X']);
+      $this->Check('Modifier changed report'    , $Ends===['Test_A', 'Test_WithArgs']);
+      $this->Check('Modifier supplied args'     , $Sample->Ran[1]==='X');
 
       $Ctx->Dispose();
     }

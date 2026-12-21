@@ -128,20 +128,20 @@
       Return $Res;
     }
 
-    Protected Function _GetMethodArgs(ReflectionMethod $Method)
+    Protected Function _GetMethodArgs(Array $Parameters)
     {
       $ValueByType=$this->Argumets_ValueByType;
       $ValueByName=$this->Argumets_ValueByName;
       $Args=[];
-      ForEach($Method->GetParameters() As $Parameter)
+      ForEach($Parameters As $Parameter)
       {
-        $Arg_Name=$Parameter->GetName();
+        $Arg_Name=$Parameter['Name'];
         If(Array_Key_Exists($Arg_Name, $ValueByName))
         {
           $Args[]=$ValueByName[$Arg_Name];
           Continue;
         }
-        $Type=(String)$Parameter->GetType();
+        $Type=$Parameter['Type'];
         If(Array_Key_Exists($Type, $ValueByType))
         {
           $Args[]=$ValueByType[$Type];
@@ -157,11 +157,19 @@
       $Class=New ReflectionClass($Object);
       $Tests=[];
       ForEach($this->_GetTestMethods($Class) As $Method)
+      {
+        $Parameters=[];
+        ForEach($Method->GetParameters() As $Parameter)
+          $Parameters[]=[
+            'Name'=>$Parameter->GetName(),
+            'Type'=>(String)$Parameter->GetType(),
+          ];
         $Tests[]=[
-          'Name'  =>$Method->GetShortName(),
-          'Method'=>$Method,
-          'Invoke'=>Static Fn(Array $Args)=>$Method->InvokeArgs($Object, $Args),
+          'Name'      =>$Method->GetShortName(),
+          'Parameters'=>$Parameters,
+          'Invoke'    =>Static Fn(Array $Args)=>$Method->InvokeArgs($Object, $Args),
         ];
+      }
       Return [
         'Name' =>$Class->GetName(),
         'Tests'=>$Tests,
@@ -179,12 +187,11 @@
 
         ForEach($Case['Tests'] As $Test)
         {
-          $Method=$Test['Method'];
           $Method_Name=$Test['Name'];
 
           $this->Report_Begin(New TReport(['Type'=>'Method', 'Name'=>$Method_Name]));
 
-          $Args=$this->_GetMethodArgs($Method);
+          $Args=$this->_GetMethodArgs($Test['Parameters']);
           If($Args===False)
           {
             $ExceptionResult=New TReport([

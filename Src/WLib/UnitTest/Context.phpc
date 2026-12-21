@@ -70,7 +70,7 @@
 
     Function ExpectException($Exception) { $this->ExpectException=$Exception; }
 
-    Function RunTest($Object)
+    Protected Function _BeginRun():Array
     {
       $Assert=\WLib\UnitTest\C_Assert::Get();
       $OldContext=$Assert->GetContext();
@@ -78,6 +78,21 @@
       $OldReporter=$this->Reporter;
       If(!$this->Reporter)
         $this->Reporter=New \WLib\UnitTest\Report\C_Log($this->Object_GetLoader()->GetLogger());
+      Return [$Assert, $OldContext, $OldReporter];
+    }
+
+    Protected Function _EndRun(Array $State):Void
+    {
+      $Assert=$State[0];
+      $OldContext=$State[1];
+      $OldReporter=$State[2];
+      $Assert->SetContext($OldContext);
+      $this->Reporter=$OldReporter;
+    }
+
+    Function RunTest($Object)
+    {
+      $State=$this->_BeginRun();
       Try
       {
         $Class=New ReflectionClass($Object);
@@ -172,8 +187,7 @@
       }
       Finally
       {
-        $Assert->SetContext($OldContext);
-        $this->Reporter=$OldReporter;
+        $this->_EndRun($State);
       }
     }
   }

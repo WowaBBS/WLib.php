@@ -25,14 +25,15 @@
       Case 'Error'  : Return $this->Log('Error', 'Start output from:')->BackTrace(0, 2)->Ret('');
       Case 'Ignore' : Return '';
       Case 'Debug'  :
-        $Phase = Match($Phase) {
-          PHP_OUTPUT_HANDLER_START=>'Start', // Indicates that output buffering has begun.
-          PHP_OUTPUT_HANDLER_WRITE=>'Write', // Indicates that the output buffer is being flushed, and had data to output.
-          PHP_OUTPUT_HANDLER_FLUSH=>'Flush', // Indicates that the buffer has been flushed.
-          PHP_OUTPUT_HANDLER_CLEAN=>'Clean', // Indicates that the output buffer has been cleaned.
-          PHP_OUTPUT_HANDLER_FINAL=>'Final', // Indicates that this is the final output buffering operation.
-          default => 'Unknown'.$Phase,
-        };
+        If($Chunk==='')
+          Return '';
+        $Phases=[];
+        If($Phase & PHP_OUTPUT_HANDLER_START) $Phases[]='Start';
+        If($Phase & PHP_OUTPUT_HANDLER_FLUSH) $Phases[]='Flush';
+        If($Phase & PHP_OUTPUT_HANDLER_CLEAN) $Phases[]='Clean';
+        If($Phase & PHP_OUTPUT_HANDLER_FINAL) $Phases[]='Final';
+        If($Phase===PHP_OUTPUT_HANDLER_WRITE) $Phases[]='Write';
+        $Phase=Count($Phases)? Implode('|',$Phases):'Unknown'.$Phase;
         $this->Log('Error', 'Output.', $Phase,': ',$Chunk)->BackTrace(0, 2);
         Return '';
       Default:

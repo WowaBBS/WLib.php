@@ -44,6 +44,7 @@ Class C_Factory Extends \C_Object
   Function _Init(Array $Args=[])
   {
     Parent::_Init($Args);
+    $this->Object_GetLoader()?->UnMark($this);
   }
 
   Function DefaultClasses():Array

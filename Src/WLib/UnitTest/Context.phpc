@@ -95,6 +95,16 @@
       $State=$this->_BeginRun();
       Try
       {
+        $this->RunTest_Core($Object);
+      }
+      Finally
+      {
+        $this->_EndRun($State);
+      }
+    }
+
+    Protected Function RunTest_Core($Object)
+    {
         $Class=New ReflectionClass($Object);
         $CaseName=$Class->GetName();
         $this->Report_Begin(New TReport(['Type'=>'Case', 'Name'=>$CaseName]));
@@ -184,10 +194,5 @@
         }
 
         $this->Report_End(New TReport(['Type'=>'Case', 'Name'=>$CaseName, 'Passed'=>$CasePassed]));
-      }
-      Finally
-      {
-        $this->_EndRun($State);
-      }
     }
   }

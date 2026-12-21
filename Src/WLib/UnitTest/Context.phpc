@@ -103,6 +103,22 @@
       }
     }
 
+    Protected Function _GetTestMethods(ReflectionClass $Class):Array
+    {
+      $Res=[];
+      $CaseName=$Class->GetName();
+      ForEach($Class->GetMethods() As $Method)
+      {
+        If($Method->GetDeclaringClass()->GetName()!==$CaseName) Continue; //TODO: AllowClasses
+        If($Method->IsAbstract()) Continue;
+
+        $Method_Name=$Method->GetShortName();
+        If(!Str_Starts_With($Method_Name, 'Test')) Continue;
+        $Res[]=$Method;
+      }
+      Return $Res;
+    }
+
     Protected Function RunTest_Core($Object)
     {
         $Class=New ReflectionClass($Object);
@@ -113,13 +129,9 @@
         $ValueByType=$this->Argumets_ValueByType;
         $ValueByName=$this->Argumets_ValueByName;
 
-        ForEach($Class->GetMethods() As $Method)
+        ForEach($this->_GetTestMethods($Class) As $Method)
         {
-          If($Method->GetDeclaringClass()->GetName()!==$CaseName) Continue; //TODO: AllowClasses
-          If( $Method->IsAbstract    ()) Continue;
-
           $Method_Name=$Method->GetShortName();
-          If(!Str_Starts_With($Method_Name, 'Test')) Continue;
 
           $this->Report_Begin(New TReport(['Type'=>'Method', 'Name'=>$Method_Name]));
 

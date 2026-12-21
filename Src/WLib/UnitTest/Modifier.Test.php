@@ -3,6 +3,11 @@
   $this->Load_Class('/UnitTest/Report/Memory');
   $this->Load_Interface('/UnitTest/Modifier');
 
+  #[\Attribute(\Attribute::TARGET_METHOD)]
+  Class C_Test_Modifier_Marker
+  {
+  }
+
   Class Test_UnitTest_Modifier Extends C_UnitTest_Case
   {
     Function Check($Name, $Cond)
@@ -28,6 +33,8 @@
         Function Test_Skipped() { $this->Ran[]='S'; }
         Function Test_DependsOnPass() { $this->Ran[]='D'; }
         Function Test_DependsOnSkipped() { $this->Ran[]='F'; }
+        #[C_Test_Modifier_Marker]
+        Function Test_AttributeSkipped() { $this->Ran[]='Q'; }
       };
       $Ctx=$Loader->Create_Object('/UnitTest/Context');
       $Reporter=New \WLib\UnitTest\Report\C_Memory();
@@ -56,6 +63,9 @@
                 $Test['Depends']=['Test_A'];
               If($Test['Name']==='Test_DependsOnSkipped')
                 $Test['Depends']=['Test_Skipped'];
+              ForEach($Test['Attributes'] As $Attribute)
+                If($Attribute->GetName()===C_Test_Modifier_Marker::class)
+                  $Test['Skip']='attribute';
               $Res[]=$Test;
             }
           $Case['Tests']=$Res;
@@ -70,6 +80,7 @@
       $SkippedEvent=[];
       $GroupedEvent=[];
       $DependentSkipped=[];
+      $AttributeSkipped=[];
       ForEach($Reporter->Events As $Event)
         If($Event['Type']==='Method' && $Event['Event']==='End')
         {
@@ -82,15 +93,18 @@
             $GroupedEvent=$Event;
           If($Event['Name']==='Test_DependsOnSkipped')
             $DependentSkipped=$Event;
+          If($Event['Name']==='Test_AttributeSkipped')
+            $AttributeSkipped=$Event;
         }
 
       $this->Check('Modifier removed Test_B'    , $Sample->Ran===['A', 'X', 'D']);
-      $this->Check('Modifier changed report'    , $Ends===['Test_A', 'Test_WithArgs', 'Test_ThrowsRuntimeException', 'Test_Skipped', 'Test_DependsOnPass', 'Test_DependsOnSkipped']);
+      $this->Check('Modifier changed report'    , $Ends===['Test_A', 'Test_WithArgs', 'Test_ThrowsRuntimeException', 'Test_Skipped', 'Test_DependsOnPass', 'Test_DependsOnSkipped', 'Test_AttributeSkipped']);
       $this->Check('Modifier supplied args'     , $Sample->Ran===['A', 'X', 'D']);
       $this->Check('Modifier expected exception', $RuntimeExceptionPassed);
       $this->Check('Modifier skipped method'    , $SkippedEvent && $SkippedEvent['Skipped']===True && $SkippedEvent['Message']==='not needed');
       $this->Check('Modifier sets groups/tags'  , $GroupedEvent && $GroupedEvent['Groups']===['fast'] && $GroupedEvent['Tags']===['unit']);
       $this->Check('Modifier dependency skipped', $DependentSkipped && $DependentSkipped['Skipped']===True && $DependentSkipped['Message']==='Dependency failed: Test_Skipped');
+      $this->Check('Modifier reads attributes'   , $AttributeSkipped && $AttributeSkipped['Skipped']===True && $AttributeSkipped['Message']==='attribute');
 
       $Ctx->Dispose();
     }

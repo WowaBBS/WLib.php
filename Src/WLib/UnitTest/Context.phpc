@@ -169,12 +169,14 @@
           'Parameters'=>$Parameters,
           'Invoke'    =>Static Fn(Array $Args)=>$Method->InvokeArgs($Object, $Args),
           'Depends'   =>[],
+          'Attributes'=>$Method->GetAttributes(),
         ];
       }
       Return [
         'Name'  =>$Class->GetName(),
         'Groups'=>[],
         'Tags'  =>[],
+        'Attributes'=>$Class->GetAttributes(),
         'Tests' =>$Tests,
       ];
     }

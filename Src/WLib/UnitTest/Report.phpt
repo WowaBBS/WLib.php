@@ -15,6 +15,9 @@ Class T_Report
   Var $Actual   =Null;
   Var $Diff     =Null;
   Var $Exception=Null;
+  Var $Skipped  =False;
+  Var $Groups   =[];
+  Var $Tags     =[];
 
   Function __Construct(Array $Args=[])
   {
@@ -27,5 +30,8 @@ Class T_Report
     $this->Actual   =$Args['Actual'   ]?? Null;
     $this->Diff     =$Args['Diff'     ]?? Null;
     $this->Exception=$Args['Exception']?? Null;
+    $this->Skipped  =$Args['Skipped'  ]?? False;
+    $this->Groups   =$Args['Groups'   ]?? [];
+    $this->Tags     =$Args['Tags'     ]?? [];
   }
 }

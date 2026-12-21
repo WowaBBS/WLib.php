@@ -61,7 +61,7 @@ Class C_Log Implements \WLib\UnitTest\I_Report
     $Node=Array_Pop($this->Stack);
     If(!$Node)
       Return;
-    $Status=$Result->Passed===True? 'Ok':($Result->Passed===False? 'Error':'?');
+    $Status=$Result->Skipped? 'Skip':($Result->Passed===True? 'Ok':($Result->Passed===False? 'Error':'?'));
     Switch($Node['Type'])
     {
     Case 'Case':
@@ -72,7 +72,12 @@ Class C_Log Implements \WLib\UnitTest\I_Report
       If($Node['HasChildren'])
         $this->_Write($Node['Depth'], $Status);
       Else
-        $this->_Write($Node['Depth'], $Node['Name'].' '.$Status);
+      {
+        $Text=$Node['Name'].' '.$Status;
+        If($Result->Skipped && $Result->Message!=='')
+          $Text.=': '.$Result->Message;
+        $this->_Write($Node['Depth'], $Text);
+      }
       Break;
     Case 'Assert':
       If($this->ShowAsserts)

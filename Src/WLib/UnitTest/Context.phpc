@@ -171,8 +171,10 @@
         ];
       }
       Return [
-        'Name' =>$Class->GetName(),
-        'Tests'=>$Tests,
+        'Name'  =>$Class->GetName(),
+        'Groups'=>[],
+        'Tags'  =>[],
+        'Tests' =>$Tests,
       ];
     }
 
@@ -182,14 +184,35 @@
         ForEach($this->Modifiers As $Modifier)
           $Case=$Modifier->Modifier_Modify($Object, $Case);
         $CaseName=$Case['Name'];
-        $this->Report_Begin(New TReport(['Type'=>'Case', 'Name'=>$CaseName]));
+        $CaseGroups=$Case['Groups'];
+        $CaseTags=$Case['Tags'];
+        $this->Report_Begin(New TReport([
+          'Type'=>'Case', 'Name'=>$CaseName, 'Groups'=>$CaseGroups, 'Tags'=>$CaseTags,
+        ]));
         $CasePassed=True;
 
         ForEach($Case['Tests'] As $Test)
         {
           $Method_Name=$Test['Name'];
+          $Skip=Array_Key_Exists('Skip', $Test)? $Test['Skip']:False;
+          $Groups=Array_Key_Exists('Groups', $Test)? $Test['Groups']:[];
+          $Tags=Array_Key_Exists('Tags', $Test)? $Test['Tags']:[];
 
-          $this->Report_Begin(New TReport(['Type'=>'Method', 'Name'=>$Method_Name]));
+          If($Skip)
+          {
+            $this->Report_Begin(New TReport([
+              'Type'=>'Method', 'Name'=>$Method_Name, 'Groups'=>$Groups, 'Tags'=>$Tags,
+            ]));
+            $this->Report_End(New TReport([
+              'Type'=>'Method', 'Name'=>$Method_Name, 'Passed'=>True, 'Skipped'=>True,
+              'Message'=>Is_String($Skip)? $Skip:'', 'Groups'=>$Groups, 'Tags'=>$Tags,
+            ]));
+            Continue;
+          }
+
+          $this->Report_Begin(New TReport([
+            'Type'=>'Method', 'Name'=>$Method_Name, 'Groups'=>$Groups, 'Tags'=>$Tags,
+          ]));
 
           If(Array_Key_Exists('Args', $Test))
             $Args=$Test['Args'];
@@ -213,12 +236,17 @@
           $ExpectedException=Array_Key_Exists('ExpectedException', $Test)? $Test['ExpectedException']:Null;
           $Ok=$this->_InvokeMethod($Test['Invoke'], $Args, $ExpectedException);
 
-          $this->Report_End(New TReport(['Type'=>'Method', 'Name'=>$Method_Name, 'Passed'=>$Ok]));
+          $this->Report_End(New TReport([
+            'Type'=>'Method', 'Name'=>$Method_Name, 'Passed'=>$Ok, 'Groups'=>$Groups, 'Tags'=>$Tags,
+          ]));
           If(!$Ok)
             $CasePassed=False;
         }
 
-        $this->Report_End(New TReport(['Type'=>'Case', 'Name'=>$CaseName, 'Passed'=>$CasePassed]));
+        $this->Report_End(New TReport([
+          'Type'=>'Case', 'Name'=>$CaseName, 'Passed'=>$CasePassed,
+          'Groups'=>$CaseGroups, 'Tags'=>$CaseTags,
+        ]));
     }
 
     Protected Function _InvokeMethod(Callable $Invoke, Array $Args, $ExpectedException=Null):Bool

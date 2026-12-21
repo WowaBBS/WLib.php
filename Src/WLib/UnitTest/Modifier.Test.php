@@ -25,6 +25,7 @@
         Function Test_B() { $this->Ran[]='B'; }
         Function Test_WithArgs($Value) { $this->Ran[]=$Value; }
         Function Test_ThrowsRuntimeException() { Throw New \RuntimeException('expected'); }
+        Function Test_Skipped() { $this->Ran[]='S'; }
       };
       $Ctx=$Loader->Create_Object('/UnitTest/Context');
       $Reporter=New \WLib\UnitTest\Report\C_Memory();
@@ -42,6 +43,13 @@
                 $Test['Args']=['X'];
               If($Test['Name']==='Test_ThrowsRuntimeException')
                 $Test['ExpectedException']=Static Fn(\Throwable $Exception)=>$Exception InstanceOf \RuntimeException;
+              If($Test['Name']==='Test_Skipped')
+                $Test['Skip']='not needed';
+              If($Test['Name']==='Test_A')
+              {
+                $Test['Groups']=['fast'];
+                $Test['Tags']=['unit'];
+              }
               $Res[]=$Test;
             }
           $Case['Tests']=$Res;
@@ -53,18 +61,26 @@
 
       $Ends=[];
       $RuntimeExceptionPassed=False;
+      $SkippedEvent=[];
+      $GroupedEvent=[];
       ForEach($Reporter->Events As $Event)
         If($Event['Type']==='Method' && $Event['Event']==='End')
         {
           $Ends[]=$Event['Name'];
           If($Event['Name']==='Test_ThrowsRuntimeException')
             $RuntimeExceptionPassed=$Event['Passed']===True;
+          If($Event['Name']==='Test_Skipped')
+            $SkippedEvent=$Event;
+          If($Event['Name']==='Test_A')
+            $GroupedEvent=$Event;
         }
 
       $this->Check('Modifier removed Test_B'    , $Sample->Ran===['A', 'X']);
-      $this->Check('Modifier changed report'    , $Ends===['Test_A', 'Test_WithArgs', 'Test_ThrowsRuntimeException']);
+      $this->Check('Modifier changed report'    , $Ends===['Test_A', 'Test_WithArgs', 'Test_ThrowsRuntimeException', 'Test_Skipped']);
       $this->Check('Modifier supplied args'     , $Sample->Ran[1]==='X');
       $this->Check('Modifier expected exception', $RuntimeExceptionPassed);
+      $this->Check('Modifier skipped method'    , $SkippedEvent && $SkippedEvent['Skipped']===True && $SkippedEvent['Message']==='not needed');
+      $this->Check('Modifier sets groups/tags'  , $GroupedEvent && $GroupedEvent['Groups']===['fast'] && $GroupedEvent['Tags']===['unit']);
 
       $Ctx->Dispose();
     }

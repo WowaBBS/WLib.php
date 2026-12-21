@@ -42,7 +42,8 @@
 
       $Events=$Reporter->Events;
       $this->Check('14 report events'               , Count($Events)===14);
-      $this->Check('First event is case begin'      , $Events[0]===['Event'=>'Begin','Type'=>'Case','Name'=>'Test_UnitTest_Report_Sample','Kind'=>'','Passed'=>Null]);
+      $First=$Events[0];
+      $this->Check('First event is case begin'      , $First['Event']==='Begin' && $First['Type']==='Case' && $First['Name']==='Test_UnitTest_Report_Sample' && $First['Passed']===Null);
       $this->Check('Last event is case end'         , $Events[13]['Event']==='End' && $Events[13]['Type']==='Case' && $Events[13]['Passed']===False);
 
       $this->Check('Assert begin has passed null'   , $Events[2]['Event']==='Begin' && $Events[2]['Type']==='Assert' && $Events[2]['Passed']===Null);

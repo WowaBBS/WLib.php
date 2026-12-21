@@ -5,6 +5,7 @@
   Class C_UnitTest_Case Extends C_Object
   {
     Use Trait_UnitTest_Asserts;
+    Const Is_Fixture=False;
     
     Var $Test_Context;
     
@@ -37,4 +38,3 @@
 
     Function Test_Run() { Return $this->Test_GetContext()->RunTest($this); }
   }
-?>

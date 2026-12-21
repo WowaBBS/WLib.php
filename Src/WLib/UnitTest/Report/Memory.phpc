@@ -1,0 +1,32 @@
+<?
+NameSpace WLib\UnitTest\Report;
+  $Loader->Load_Type('/UnitTest/Report');
+  $Loader->Load_Interface('/UnitTest/Report');
+
+Class C_Memory Implements \WLib\UnitTest\I_Report
+{
+  Var $Events=[];
+  Var $Last  =Null;
+
+  Function _Add(String $Event, \WLib\UnitTest\T_Report $Result):Void
+  {
+    $this->Events[]=[
+      'Event' =>$Event        ,
+      'Type'  =>$Result->Type ,
+      'Name'  =>$Result->Name ,
+      'Kind'  =>$Result->Kind ,
+      'Passed'=>$Result->Passed,
+    ];
+    $this->Last=$Result;
+  }
+
+  Function Report_Begin(\WLib\UnitTest\T_Report $Result):Void
+  {
+    $this->_Add('Begin', $Result);
+  }
+
+  Function Report_End(\WLib\UnitTest\T_Report $Result):Void
+  {
+    $this->_Add('End', $Result);
+  }
+}

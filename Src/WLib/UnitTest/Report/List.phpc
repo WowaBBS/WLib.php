@@ -1,0 +1,32 @@
+<?
+NameSpace WLib\UnitTest\Report;
+  $Loader->Load_Interface('/UnitTest/Report');
+
+Class C_List Implements \WLib\UnitTest\I_Report
+{
+  Var $Reports=[];
+
+  Function __Construct(Array $Reports=[])
+  {
+    ForEach($Reports As $Report)
+      $this->Add($Report);
+  }
+
+  Function Add(\WLib\UnitTest\I_Report $Report):Self
+  {
+    $this->Reports[]=$Report;
+    Return $this;
+  }
+
+  Function Report_Begin(\WLib\UnitTest\T_Report $Result):Void
+  {
+    ForEach($this->Reports As $Report)
+      $Report->Report_Begin($Result);
+  }
+
+  Function Report_End(\WLib\UnitTest\T_Report $Result):Void
+  {
+    ForEach($this->Reports As $Report)
+      $Report->Report_End($Result);
+  }
+}

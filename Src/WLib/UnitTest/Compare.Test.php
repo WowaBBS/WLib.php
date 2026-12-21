@@ -258,4 +258,3 @@
       $this->Check('Identity rule rejects "1"'    , !(T_Compare::Root(['Fields'=>['Id'=>'Identity']]))->IsEqual(['Id'=>1], ['Id'=>'1']));
     }
   }
-?>

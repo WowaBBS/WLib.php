@@ -13,7 +13,7 @@ class Assert
 {
   Static Function Get():C_Assert { Return C_Assert::Get(); }
 
-  Static Function SetContext(?I_Failed $Context):C_Assert { Return Self::Get()->SetContext($Context); }
+  Static Function SetContext(?I_Report $Context):C_Assert { Return Self::Get()->SetContext($Context); }
 
   Static Function Reset():C_Assert { Return Self::Get()->Reset(); }
 

@@ -86,6 +86,11 @@
           $this->Log('Error', 'Can\'t load test ', $Class);
           Continue;
         }
+        If($Test::Is_Fixture)
+        {
+          $Test->Dispose();
+          Continue;
+        }
         $Test->Test_Run();
       }
     }

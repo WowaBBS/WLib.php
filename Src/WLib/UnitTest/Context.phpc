@@ -1,123 +1,179 @@
 <?
-  $this->Load_Class('/Object');
-  $this->Load_Class('/UnitTest/Assert');
-  $this->Load_Interface('/UnitTest/Failed');
-  $this->Load_Trait('/UnitTest/Asserts');
-  
-  Class C_UnitTest_Context Extends C_Object Implements \WLib\UnitTest\I_Failed
+  $this->Load_Class    ('/Object');
+  $this->Load_Class    ('/UnitTest/Assert');
+  $this->Load_Interface('/UnitTest/Report');
+  $this->Load_Trait    ('/UnitTest/Asserts');
+  $this->Load_Class    ('/UnitTest/Report/Log');
+  $this->Load_Class    ('/UnitTest/Report/List');
+
+  Use \WLib\UnitTest\T_Report As TReport;
+  Use \WLib\UnitTest\I_Report;
+
+  Class C_UnitTest_Context Extends C_Object Implements \WLib\UnitTest\I_Report
   {
     Var $Argumets_ValueByType=[];
     Var $Argumets_ValueByName=[];
     Var $ExpectException;
     Var $IsFailed=False;
-    
+    Var $Reporter=Null;
+
     Function _Init(Array $Args)
     {
       $this->Register_Argument_Name_Value('Loader', $this->Object_GetLoader());
       Parent::_Init($Args);
     }
-    
+
     Function Register_Argument_Type_Value($Value, $Type=Null)
     {
       $Type??=Get_Class($Value);
       $this->Argumets_ValueByType[$Type]=$Value;
     }
-    
+
     Function Register_Argument_Name_Value($Arg_Name, $Value)
     {
       $this->Argumets_ValueByName[$Arg_Name]=$Value;
     }
-    
-    Function Failed_SetFailed($v=True) { $this->IsFailed=$v; }
 
-    // Old name, kept for compatibility
-    Function SetFailed($v=True) { Return $this->Failed_SetFailed($v); }
-    
+    Function SetFailed($v=True) { $this->IsFailed=$v; }
+
+    Function SetReport(?I_Report $Report):Self
+    {
+      $this->Reporter=$Report;
+      Return $this;
+    }
+
+    Function AddReport(I_Report $Report):Self
+    {
+      If($this->Reporter InstanceOf \WLib\UnitTest\Report\C_List)
+        $this->Reporter->Add($Report);
+      Else
+        $this->Reporter=New \WLib\UnitTest\Report\C_List([
+          $this->Reporter ?? New \WLib\UnitTest\Report\C_Log($this->Object_GetLoader()->GetLogger()),
+          $Report,
+        ]);
+      Return $this;
+    }
+
+    Function Report_Begin(TReport $Result):Void
+    {
+      If($this->Reporter)
+        $this->Reporter->Report_Begin($Result);
+    }
+
+    Function Report_End(TReport $Result):Void
+    {
+      If(!$Result->Passed)
+        $this->IsFailed=True;
+      If($this->Reporter)
+        $this->Reporter->Report_End($Result);
+    }
+
     Function ExpectException($Exception) { $this->ExpectException=$Exception; }
-    
+
     Function RunTest($Object)
     {
       $Assert=\WLib\UnitTest\C_Assert::Get();
       $OldContext=$Assert->GetContext();
       $Assert->SetContext($this);
+      $OldReporter=$this->Reporter;
+      If(!$this->Reporter)
+        $this->Reporter=New \WLib\UnitTest\Report\C_Log($this->Object_GetLoader()->GetLogger());
       Try
       {
-      $Class=New ReflectionClass($Object);
-      $this->Log('Log', 'Test ', $Class->GetName());
+        $Class=New ReflectionClass($Object);
+        $CaseName=$Class->GetName();
+        $this->Report_Begin(New TReport(['Type'=>'Case', 'Name'=>$CaseName]));
+        $CasePassed=True;
 
-      $ValueByType=$this->Argumets_ValueByType;
-      $ValueByName=$this->Argumets_ValueByName;
-      
-      ForEach($Class->GetMethods() As $Method)
-      {
-        If($Method->GetDeclaringClass()->GetName()!==$Class->GetName()) Continue; //TODO: AllowClasses
-        If( $Method->IsAbstract    ()) Continue;
-      //If( $Method->IsPrivate     ()) Continue;
-      //If( $Method->IsProtected   ()) Continue;
-      //If(!$Method->IsPublic      ()) Continue;
-      //If(!$Method->IsStatic      ()) Continue;
-      //If(!$Method->IsUserDefined ()) Continue;
-      //$Method->SetAccessable(true);
-        $Method_Name=$Method->GetShortName();
-      //$this->Log('Debug', 'Test Method ', $Method_Name);
-        If(!Str_Starts_With($Method_Name, 'Test')) Continue;
-        $Prameters=$Method->GetParameters();
-        $Args=[];
-        ForEach($Prameters As $Prameter)
+        $ValueByType=$this->Argumets_ValueByType;
+        $ValueByName=$this->Argumets_ValueByName;
+
+        ForEach($Class->GetMethods() As $Method)
         {
-          $Arg_Name=$Prameter->GetName();
-          If(Array_Key_Exists($Arg_Name, $ValueByName))
+          If($Method->GetDeclaringClass()->GetName()!==$CaseName) Continue; //TODO: AllowClasses
+          If( $Method->IsAbstract    ()) Continue;
+
+          $Method_Name=$Method->GetShortName();
+          If(!Str_Starts_With($Method_Name, 'Test')) Continue;
+
+          $this->Report_Begin(New TReport(['Type'=>'Method', 'Name'=>$Method_Name]));
+
+          $Prameters=$Method->GetParameters();
+          $Args=[];
+          ForEach($Prameters As $Prameter)
           {
-            $Value=$ValueByName[$Arg_Name];
-            // TODO: If closure
-            $Args[]=$Value;
+            $Arg_Name=$Prameter->GetName();
+            If(Array_Key_Exists($Arg_Name, $ValueByName))
+            {
+              $Args[]=$ValueByName[$Arg_Name];
+              Continue;
+            }
+            $Type=(String)$Prameter->GetType();
+            If(Array_Key_Exists($Type, $ValueByType))
+            {
+              $Args[]=$ValueByType[$Type];
+              Continue;
+            }
+            $Args=False;
+            Break;
+          }
+          If($Args===False)
+          {
+            $ExceptionResult=New TReport([
+              'Type'   =>'Exception',
+              'Name'   =>'Missing argument',
+              'Message'=>'Not found value for '.$Method_Name,
+            ]);
+            $this->Report_Begin($ExceptionResult);
+            $ExceptionResult->Passed=False;
+            $this->Report_End($ExceptionResult);
+            $this->Report_End(New TReport(['Type'=>'Method', 'Name'=>$Method_Name, 'Passed'=>False]));
+            $CasePassed=False;
             Continue;
           }
-          $Type=(String)$Prameter->GetType();
-          If(Array_Key_Exists($Type, $ValueByType))
-          {
-            $Value=$ValueByType[$Type];
-            // TODO: If closure
-            $Args[]=$Value;
-            Continue;
-          }
-          $this->Log('Error', 'Not found value for ',
-            $Type?: 'Any', ' ',$Arg_Name, 
-            ' in Method ',$Method_Name, 
-            ' Types: ', Array_Keys($ValueByType), 
-            ' Names: ', Array_Keys($ValueByName),
-          );
-          $Args=False;
-          Break;
-          
-        }
-        If($Args===False)
-          Continue;
-        $OldExpectException=$this->ExpectException;
-        Try
-        {
-          $this->IsFailed=False;
-          $Ok=False;
-          $Method->InvokeArgs($Object, $Args);
-          If(!$this->ExpectException)
-            $Ok=!$this->IsFailed;
-        }
-        Catch(Throwable $e)
-        {
-          If($this->ExpectException &&($e InstanceOf $this->ExpectException))
-            $Ok=!$this->IsFailed;
-          Else
-            $this->Log('Error', 'TestCase chatched an exception:')->Exception($e);
-        }
-        $this->ExpectException=$OldExpectException;
 
-        $this->Log('Log', '  ', $Method->GetName(), ' ', $Ok? 'Ok':'Error');
-      }
+          $OldExpectException=$this->ExpectException;
+          Try
+          {
+            $this->IsFailed=False;
+            $Ok=False;
+            $Method->InvokeArgs($Object, $Args);
+            If(!$this->ExpectException)
+              $Ok=!$this->IsFailed;
+          }
+          Catch(Throwable $e)
+          {
+            $ExceptionResult=New TReport([
+              'Type'     =>'Exception',
+              'Name'     =>Get_Class($e),
+              'Message'  =>$e->GetMessage(),
+              'Exception'=>$e,
+            ]);
+            $this->Report_Begin($ExceptionResult);
+            If($this->ExpectException && ($e InstanceOf $this->ExpectException))
+            {
+              $Ok=!$this->IsFailed;
+              $ExceptionResult->Passed=True;
+            }
+            Else
+            {
+              $ExceptionResult->Passed=False;
+            }
+            $this->Report_End($ExceptionResult);
+          }
+          $this->ExpectException=$OldExpectException;
+
+          $this->Report_End(New TReport(['Type'=>'Method', 'Name'=>$Method_Name, 'Passed'=>$Ok]));
+          If(!$Ok)
+            $CasePassed=False;
+        }
+
+        $this->Report_End(New TReport(['Type'=>'Case', 'Name'=>$CaseName, 'Passed'=>$CasePassed]));
       }
       Finally
       {
         $Assert->SetContext($OldContext);
+        $this->Reporter=$OldReporter;
       }
     }
   }
-?>

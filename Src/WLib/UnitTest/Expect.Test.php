@@ -5,33 +5,14 @@
   $this->Load_Type('/UnitTest/Compare/Number'   );
   $this->Load_Type('/UnitTest/Compare/Any'      );
   $this->Load_Class('/UnitTest/Expect/Factory'  );
+  $this->Load_Type('/UnitTest/Expect/Test/Always');
 
   Use WLib\UnitTest\T_Compare;
   Use WLib\UnitTest\T_Expect;
   Use WLib\UnitTest\Compare\T_Diff;
   Use WLib\UnitTest\Compare\T_Root As TCompareRoot;
   Use WLib\UnitTest\Expect\C_Factory;
-
-  Class T_Test_Expect_Always Extends T_Expect
-  {
-    Const Type ='Test';
-    Const Name ='Always';
-    Const Names=['Always'];
-
-    Static Function Create(Array $Args):T_Expect
-    {
-      Return New Self();
-    }
-
-    Function Match($Actual, String $Path, TCompareRoot $Root):T_Diff
-    {
-      Return $this->_Pass();
-    }
-
-    Function Describe():Array { Return ['always']; }
-
-    Function ToArray():Array { Return [Self::Name]; }
-  }
+  Use WLib\UnitTest\Expect\Test\T_Always;
 
   Class Test_UnitTest_Expect Extends C_UnitTest_Case
   {
@@ -238,9 +219,9 @@
       $this->Check('Predicate not exportable'      , $this->Throws(Fn()=>$Pred->ToArray()));
       $this->Check('FromArray unknown name'        , $this->Throws(Fn()=>T_Expect::FromArray(['Nope'])));
 
-      C_Factory::Get()->Register(T_Test_Expect_Always::class);
+      C_Factory::Get()->Register(T_Always::class);
       $Custom=T_Expect::FromArray(['Test.Always']);
-      $this->Check('Factory custom class'          , $Custom InstanceOf T_Test_Expect_Always);
+      $this->Check('Factory custom class'          , $Custom InstanceOf T_Always);
       $this->Check('Factory custom matches'        , $C->IsEqual($Custom, 1));
     }
 
@@ -262,4 +243,3 @@
       $this->Check('Matcher wins over Field rule'  , !$Rule->IsEqual(['count'=>$Even], ['count'=>3]));
     }
   }
-?>

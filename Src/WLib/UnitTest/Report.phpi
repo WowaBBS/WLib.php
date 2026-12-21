@@ -1,0 +1,12 @@
+<?
+NameSpace WLib\UnitTest;
+  $Loader->Load_Type('/UnitTest/Report');
+
+// Streaming result listener. Passed is Null in Begin and True/False in End.
+// The event object is only valid for the duration of the call.
+
+Interface I_Report
+{
+  Function Report_Begin(T_Report $Result):Void;
+  Function Report_End(T_Report $Result):Void;
+}

@@ -5,7 +5,7 @@
 
   Use WLib\UnitTest\C_Assert;
   Use WLib\UnitTest\T_Compare;
-  Use WLib\UnitTest\Assert As StaticAssert;
+  Use WLib\UnitTest\Assert;
 
   Class Test_UnitTest_Assert Extends C_UnitTest_Case
   {
@@ -81,8 +81,8 @@
       $Ctx->SetFailed(True);
       $A->Reset();
       $this->CheckVal('Reset clears context'         , !$Ctx->IsFailed);
-      $this->CheckVal('Context implements I_Failed'  , $Ctx InstanceOf \WLib\UnitTest\I_Failed);
-      $this->CheckVal('Case is not I_Failed'         , !($Case InstanceOf \WLib\UnitTest\I_Failed));
+      $this->CheckVal('Context implements report'     , $Ctx InstanceOf \WLib\UnitTest\I_Report);
+      $this->CheckVal('Case is not report'            , !($Case InstanceOf \WLib\UnitTest\I_Report));
       $Ctx->SetFailed(True);
       $A->Reset();
       $this->CheckVal('legacy SetFailed still works' , !$Ctx->IsFailed);
@@ -119,17 +119,17 @@
       $Old =C_Assert::Get()->GetContext();
 
       $Ctx->SetFailed(False);
-      StaticAssert::SetContext($Ctx);
-      $this->CheckVal('static True(True) passes'     , StaticAssert::True(True)===False && !$Ctx->IsFailed);
-      $this->CheckVal('static True(1) fails'         , $this->Quiet(Fn()=>StaticAssert::True(1))===True && $Ctx->IsFailed);
+      Assert::SetContext($Ctx);
+      $this->CheckVal('static True(True) passes'     , Assert::True(True)===False && !$Ctx->IsFailed);
+      $this->CheckVal('static True(1) fails'         , $this->Quiet(Fn()=>Assert::True(1))===True && $Ctx->IsFailed);
       $Ctx->SetFailed(False);
-      $this->CheckVal('static Equals(1,1) passes'    , StaticAssert::Equals(1, 1)===False);
-      $this->CheckVal('static Same(1,1) passes'      , StaticAssert::Same(1, 1)===False);
-      StaticAssert::Comparer(['Delta'=>1e-9]);
-      $this->CheckVal('static comparer applied'      , StaticAssert::Equals(0.1+0.2, 0.3)===False);
-      StaticAssert::Comparer(T_Compare::Root());
+      $this->CheckVal('static Equals(1,1) passes'    , Assert::Equals(1, 1)===False);
+      $this->CheckVal('static Same(1,1) passes'      , Assert::Same(1, 1)===False);
+      Assert::Comparer(['Delta'=>1e-9]);
+      $this->CheckVal('static comparer applied'      , Assert::Equals(0.1+0.2, 0.3)===False);
+      Assert::Comparer(T_Compare::Root());
 
-      StaticAssert::SetContext($Old);
+      Assert::SetContext($Old);
       $Case->Dispose();
     }
 
@@ -158,4 +158,3 @@
       $Case->Dispose();
     }
   }
-?>

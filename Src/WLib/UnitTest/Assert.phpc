@@ -15,6 +15,7 @@ $Loader->Load_Type('/UnitTest/Compare/Identity' );
 $Loader->Load_Type('/UnitTest/Compare/Weak'     );
 
 $Loader->Load_Class('/UnitTest/Expect/Factory');
+$Loader->Load_Interface('/UnitTest/Report');
 
 //****************************************************************
 // Assertions as an object. Methods are named without the "Assert"
@@ -33,7 +34,7 @@ $Loader->Load_Class('/UnitTest/Expect/Factory');
 
 Class C_Assert Extends \C_Object
 {
-  Var $Context  =Null; // I_Failed or Null
+  Var $Context  =Null; // I_Report or Null
   Var $Comparer =Null; // T_Compare
 
   Function _Init(Array $Args)
@@ -55,13 +56,13 @@ Class C_Assert Extends \C_Object
   //****************************************************************
   // Context and comparer
 
-  Function SetContext(?I_Failed $Context):Self
+  Function SetContext(?I_Report $Context):Self
   {
     $this->Context=$Context;
     Return $this;
   }
 
-  Function GetContext():?I_Failed { Return $this->Context; }
+  Function GetContext():?I_Report { Return $this->Context; }
 
   Function Comparer(Array|T_Compare|Null $Comparer=Null):Self
   {
@@ -74,7 +75,9 @@ Class C_Assert Extends \C_Object
 
   Function Reset():Self
   {
-    Return $this->_SetFailed(False);
+    If($this->Context && Method_Exists($this->Context, 'SetFailed'))
+      $this->Context->SetFailed(False);
+    Return $this;
   }
 
   //****************************************************************
@@ -86,16 +89,17 @@ Class C_Assert Extends \C_Object
     $Cmp=$this->_Comparer($Comparer);
     $Diff=$Cmp->Diff($Expected, $Actual);
     If($Diff->IsEqual())
-      Return False;
-    Return $this->_Fail($Message, $Cmp->Format($Diff), $Diff->Level, $Kind);
+      Return $this->_Passed($Kind, $Message, $Expected, $Actual, $Diff);
+    Return $this->_Fail($Message, $Cmp->Format($Diff), $Diff->Level, $Kind, $Expected, $Actual, $Diff);
   }
 
   Function _NotEquals($Expected, $Actual, $Message='', Array|T_Compare|Null $Comparer=Null, String $Kind='NotEquals'):Bool
   {
     $Cmp=$this->_Comparer($Comparer);
-    If(!$Cmp->Diff($Expected, $Actual)->IsEqual())
-      Return False;
-    Return $this->_Fail($Message, 'the values are equal', 'Error', $Kind);
+    $Diff=$Cmp->Diff($Expected, $Actual);
+    If(!$Diff->IsEqual())
+      Return $this->_Passed($Kind, $Message, $Expected, $Actual, $Diff);
+    Return $this->_Fail($Message, 'the values are equal', 'Error', $Kind, $Expected, $Actual, $Diff);
   }
 
   //****************************************************************
@@ -104,8 +108,8 @@ Class C_Assert Extends \C_Object
   Function Ok($Condition, $Message=''):Bool
   {
     If($Condition)
-      Return False;
-    Return $this->_Fail($Message, 'condition is false', 'Error', 'Assert');
+      Return $this->_Passed('Assert', $Message, True, $Condition);
+    Return $this->_Fail($Message, 'condition is false', 'Error', 'Assert', True, $Condition);
   }
 
   Function True  ($Value, $Message=''):Bool { Return $this->_Equals(True  ,$Value ,$Message ,Null ,'True'  ); }
@@ -141,24 +145,35 @@ Class C_Assert Extends \C_Object
   //****************************************************************
   // Failure reporting
 
-  Function _Fail($Message, String $Text='', String $Level='Error', String $Kind='Assert'):Bool
-  { //TODO: Need to add ex two arguments: actual, desired and path is need
-    $this->_SetFailed(True);
-
-    $Line='['.$Kind.'] failed'.($Message!==''? ': '.$Message:'');
-    $Item=$this->Log($Level, $Line);
-    If($Text!=='')
-      $Item->Add("\n".$Text);
-    $Item->BackTrace(1);
+  Function _Fail($Message, String $Text='', String $Level='Error', String $Kind='Assert',
+    $Expected=Null, $Actual=Null, $Diff=Null):Bool
+  {
+    $this->_Report($Kind, False, $Message, $Expected, $Actual, $Diff);
     Return True;
   }
 
-  // The one place that marks a check as failed (or clears it).
-  // The context is prepared by the test runner and owns the flag.
-  Protected Function _SetFailed($v):Self
+  Protected Function _Passed(String $Kind, $Message='', $Expected=Null, $Actual=Null, $Diff=Null):Bool
   {
-    $this->Context?->Failed_SetFailed($v);
-    Return $this;
+    $this->_Report($Kind, True, $Message, $Expected, $Actual, $Diff);
+    Return False;
+  }
+
+  Protected Function _Report(String $Kind, Bool $Passed, $Message, $Expected, $Actual, $Diff):Void
+  {
+    $Result=New \WLib\UnitTest\T_Report([
+      'Type'    =>'Assert',
+      'Name'    =>($Message!==''? $Message:$Kind),
+      'Kind'    =>$Kind,
+      'Passed'  =>Null,
+      'Message' =>$Message,
+      'Expected'=>$Expected,
+      'Actual'  =>$Actual,
+    ]);
+    $Context=$this->Context;
+    $Context?->Report_Begin($Result);
+    $Result->Passed=$Passed;
+    $Result->Diff=$Diff;
+    $Context?->Report_End($Result);
   }
 
   //****************************************************************

@@ -1,0 +1,92 @@
+<?
+NameSpace WLib\UnitTest\Report;
+  $Loader->Load_Type('/UnitTest/Report');
+  $Loader->Load_Interface('/UnitTest/Report');
+
+// Default tree logger. Lines are emitted at Progress level so the console
+// rewrites the current line, while a plain file logger keeps the full tree.
+
+Class C_Log Implements \WLib\UnitTest\I_Report
+{
+  Var $Logger        =Null;
+  Var $Level         ='Progress';
+  Var $ShowAsserts   =True;
+  Var $ShowExceptions=True;
+  Var $Stack         =[];
+
+  Function __Construct($Logger, Array $Args=[])
+  {
+    $this->Logger          =$Logger;
+    $this->Level           =$Args['Level'         ]?? $this->Level;
+    $this->ShowAsserts     =$Args['ShowAsserts'   ]?? $this->ShowAsserts;
+    $this->ShowExceptions  =$Args['ShowExceptions']?? $this->ShowExceptions;
+  }
+
+  Function _Write(Int $Depth, String $Text):Void
+  {
+    If(!$this->Logger)
+      Return;
+    $this->Logger->Log($this->Level, Str_Repeat('  ', $Depth), $Text)->ShowLevel(False);
+  }
+
+  Function Report_Begin(\WLib\UnitTest\T_Report $Result):Void
+  {
+    $Depth=Count($this->Stack);
+    If($Depth)
+    {
+      $Index=$Depth-1;
+      $this->Stack[$Index]['HasChildren']=True;
+      If(!$this->Stack[$Index]['Printed'])
+      {
+        $this->Stack[$Index]['Printed']=True;
+        $Parent=$this->Stack[$Index];
+        If($Parent['Type']==='Case')
+          $this->_Write($Parent['Depth'], 'Test '.$Parent['Name']);
+        ElseIf($Parent['Type']==='Method')
+          $this->_Write($Parent['Depth'], $Parent['Name']);
+      }
+    }
+    $this->Stack[]=[
+      'Type'       =>$Result->Type,
+      'Name'       =>$Result->Name,
+      'Kind'       =>$Result->Kind,
+      'Depth'      =>$Depth,
+      'HasChildren'=>False,
+      'Printed'    =>False,
+    ];
+  }
+
+  Function Report_End(\WLib\UnitTest\T_Report $Result):Void
+  {
+    $Node=Array_Pop($this->Stack);
+    If(!$Node)
+      Return;
+    $Status=$Result->Passed===True? 'Ok':($Result->Passed===False? 'Error':'?');
+    Switch($Node['Type'])
+    {
+    Case 'Case':
+      If(!$Node['HasChildren'])
+        $this->_Write($Node['Depth'], 'Test '.$Node['Name'].' '.$Status);
+      Break;
+    Case 'Method':
+      If($Node['HasChildren'])
+        $this->_Write($Node['Depth'], $Status);
+      Else
+        $this->_Write($Node['Depth'], $Node['Name'].' '.$Status);
+      Break;
+    Case 'Assert':
+      If($this->ShowAsserts)
+        $this->_Write($Node['Depth'], 'Assert '.$Node['Name'].' '.$Status);
+      Break;
+    Case 'Exception':
+      If($this->ShowExceptions)
+      {
+        $Text='Exception '.$Node['Name'].' '.$Status;
+        If($Result->Message!=='')
+          $Text.=': '.$Result->Message;
+        $this->_Write($Node['Depth'], $Text);
+      }
+      Break;
+    }
+  }
+}

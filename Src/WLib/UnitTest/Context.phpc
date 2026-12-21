@@ -176,6 +176,7 @@
         'Name'  =>$Class->GetName(),
         'Groups'=>[],
         'Tags'  =>[],
+        'Skip'  =>False,
         'Attributes'=>$Class->GetAttributes(),
         'Tests' =>$Tests,
       ];
@@ -203,6 +204,7 @@
         $CaseName=$Case['Name'];
         $CaseGroups=$Case['Groups'];
         $CaseTags=$Case['Tags'];
+        $CaseSkip=$Case['Skip'];
         $this->Report_Begin(New TReport([
           'Type'=>'Case', 'Name'=>$CaseName, 'Groups'=>$CaseGroups, 'Tags'=>$CaseTags,
         ]));
@@ -222,6 +224,8 @@
           $Test=$ByName[$Name];
           $Method_Name=$Name;
           $Skip=Array_Key_Exists('Skip', $Test)? $Test['Skip']:False;
+          If(!$Skip)
+            $Skip=$CaseSkip;
           $Groups=Array_Key_Exists('Groups', $Test)? $Test['Groups']:[];
           $Tags=Array_Key_Exists('Tags', $Test)? $Test['Tags']:[];
           $Depends=Array_Key_Exists('Depends', $Test)? $Test['Depends']:[];

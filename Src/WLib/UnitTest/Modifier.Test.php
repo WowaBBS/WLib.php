@@ -107,5 +107,32 @@
       $this->Check('Modifier reads attributes'   , $AttributeSkipped && $AttributeSkipped['Skipped']===True && $AttributeSkipped['Message']==='attribute');
 
       $Ctx->Dispose();
+
+      $SkippedAll=New Class
+      {
+        Var $Ran=False;
+
+        Function Test_ClassSkipped() { $this->Ran=True; }
+      };
+      $SkipCtx=$Loader->Create_Object('/UnitTest/Context');
+      $SkipReporter=New \WLib\UnitTest\Report\C_Memory();
+      $SkipCtx->SetReport($SkipReporter);
+      $SkipCtx->AddModifier(New Class Implements \WLib\UnitTest\I_Modifier
+      {
+        Function Modifier_Modify($Object, Array $Case):Array
+        {
+          $Case['Skip']='class skipped';
+          Return $Case;
+        }
+      });
+      $SkipCtx->RunTest($SkippedAll);
+
+      $ClassSkipped=False;
+      ForEach($SkipReporter->Events As $Event)
+        If($Event['Type']==='Method' && $Event['Event']==='End')
+          $ClassSkipped=$Event['Skipped']===True && $Event['Message']==='class skipped';
+      $this->Check('Modifier skips whole test class', $SkippedAll->Ran===False && $ClassSkipped);
+
+      $SkipCtx->Dispose();
     }
   }

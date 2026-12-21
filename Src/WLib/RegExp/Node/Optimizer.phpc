@@ -1,0 +1,8 @@
+<?
+  $this->Parent_Class('/Object');
+
+  Use T_RegExp_Node_Base_Base As Node;
+  
+  Class C_RegExp_Node_Optimizer Extends C_Object
+  {
+  }

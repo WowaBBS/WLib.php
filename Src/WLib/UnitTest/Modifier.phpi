@@ -1,0 +1,7 @@
+<?
+NameSpace WLib\UnitTest;
+
+Interface I_Modifier
+{
+  Function Modifier_Modify($Object, Array $Case):Array;
+}

@@ -2,20 +2,23 @@
   $this->Load_Class    ('/Object');
   $this->Load_Class    ('/UnitTest/Assert');
   $this->Load_Interface('/UnitTest/Report');
+  $this->Load_Interface('/UnitTest/Modifier');
   $this->Load_Trait    ('/UnitTest/Asserts');
   $this->Load_Class    ('/UnitTest/Report/Log');
   $this->Load_Class    ('/UnitTest/Report/List');
 
   Use \WLib\UnitTest\T_Report As TReport;
   Use \WLib\UnitTest\I_Report;
+  Use \WLib\UnitTest\I_Modifier;
 
   Class C_UnitTest_Context Extends C_Object Implements \WLib\UnitTest\I_Report
   {
     Var $Argumets_ValueByType=[];
     Var $Argumets_ValueByName=[];
     Var $ExpectException;
-    Var $IsFailed=False;
-    Var $Reporter=Null;
+    Var $IsFailed =False;
+    Var $Reporter =Null;
+    Var $Modifiers=[];
 
     Function _Init(Array $Args)
     {
@@ -35,6 +38,12 @@
     }
 
     Function SetFailed($v=True) { $this->IsFailed=$v; }
+
+    Function AddModifier(I_Modifier $Modifier):Self
+    {
+      $this->Modifiers[]=$Modifier;
+      Return $this;
+    }
 
     Function SetReport(?I_Report $Report):Self
     {
@@ -161,6 +170,8 @@
     Protected Function RunTest_Core($Object)
     {
         $Case=$this->_BuildCase($Object);
+        ForEach($this->Modifiers As $Modifier)
+          $Case=$Modifier->Modifier_Modify($Object, $Case);
         $CaseName=$Case['Name'];
         $this->Report_Begin(New TReport(['Type'=>'Case', 'Name'=>$CaseName]));
         $CasePassed=True;

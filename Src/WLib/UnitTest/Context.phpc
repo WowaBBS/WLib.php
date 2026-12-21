@@ -210,7 +210,8 @@
             Continue;
           }
 
-          $Ok=$this->_InvokeMethod($Test['Invoke'], $Args);
+          $ExpectedException=Array_Key_Exists('ExpectedException', $Test)? $Test['ExpectedException']:Null;
+          $Ok=$this->_InvokeMethod($Test['Invoke'], $Args, $ExpectedException);
 
           $this->Report_End(New TReport(['Type'=>'Method', 'Name'=>$Method_Name, 'Passed'=>$Ok]));
           If(!$Ok)
@@ -220,7 +221,7 @@
         $this->Report_End(New TReport(['Type'=>'Case', 'Name'=>$CaseName, 'Passed'=>$CasePassed]));
     }
 
-    Protected Function _InvokeMethod(Callable $Invoke, Array $Args):Bool
+    Protected Function _InvokeMethod(Callable $Invoke, Array $Args, $ExpectedException=Null):Bool
     {
       $OldExpectException=$this->ExpectException;
       Try
@@ -228,7 +229,7 @@
         $this->IsFailed=False;
         $Ok=False;
         $Invoke($Args);
-        If(!$this->ExpectException)
+        If(!$this->ExpectException && $ExpectedException===Null)
           $Ok=!$this->IsFailed;
       }
       Catch(Throwable $e)
@@ -240,7 +241,12 @@
           'Exception'=>$e,
         ]);
         $this->Report_Begin($ExceptionResult);
-        If($this->ExpectException && ($e InstanceOf $this->ExpectException))
+        $Matched=False;
+        If($ExpectedException!==Null)
+          $Matched=(Bool)$ExpectedException($e);
+        ElseIf($this->ExpectException)
+          $Matched=$e InstanceOf $this->ExpectException;
+        If($Matched)
         {
           $Ok=!$this->IsFailed;
           $ExceptionResult->Passed=True;

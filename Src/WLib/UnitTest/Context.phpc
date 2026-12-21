@@ -119,6 +119,30 @@
       Return $Res;
     }
 
+    Protected Function _GetMethodArgs(ReflectionMethod $Method)
+    {
+      $ValueByType=$this->Argumets_ValueByType;
+      $ValueByName=$this->Argumets_ValueByName;
+      $Args=[];
+      ForEach($Method->GetParameters() As $Parameter)
+      {
+        $Arg_Name=$Parameter->GetName();
+        If(Array_Key_Exists($Arg_Name, $ValueByName))
+        {
+          $Args[]=$ValueByName[$Arg_Name];
+          Continue;
+        }
+        $Type=(String)$Parameter->GetType();
+        If(Array_Key_Exists($Type, $ValueByType))
+        {
+          $Args[]=$ValueByType[$Type];
+          Continue;
+        }
+        Return False;
+      }
+      Return $Args;
+    }
+
     Protected Function RunTest_Core($Object)
     {
         $Class=New ReflectionClass($Object);
@@ -126,34 +150,13 @@
         $this->Report_Begin(New TReport(['Type'=>'Case', 'Name'=>$CaseName]));
         $CasePassed=True;
 
-        $ValueByType=$this->Argumets_ValueByType;
-        $ValueByName=$this->Argumets_ValueByName;
-
         ForEach($this->_GetTestMethods($Class) As $Method)
         {
           $Method_Name=$Method->GetShortName();
 
           $this->Report_Begin(New TReport(['Type'=>'Method', 'Name'=>$Method_Name]));
 
-          $Prameters=$Method->GetParameters();
-          $Args=[];
-          ForEach($Prameters As $Prameter)
-          {
-            $Arg_Name=$Prameter->GetName();
-            If(Array_Key_Exists($Arg_Name, $ValueByName))
-            {
-              $Args[]=$ValueByName[$Arg_Name];
-              Continue;
-            }
-            $Type=(String)$Prameter->GetType();
-            If(Array_Key_Exists($Type, $ValueByType))
-            {
-              $Args[]=$ValueByType[$Type];
-              Continue;
-            }
-            $Args=False;
-            Break;
-          }
+          $Args=$this->_GetMethodArgs($Method);
           If($Args===False)
           {
             $ExceptionResult=New TReport([

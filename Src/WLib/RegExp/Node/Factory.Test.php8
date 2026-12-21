@@ -13,4 +13,5 @@
   Else
     $Loader->Log('Debug', 'Ok: ', $Actual);
 
+  $Factory->Dispose();
   $Loader->Dispose();

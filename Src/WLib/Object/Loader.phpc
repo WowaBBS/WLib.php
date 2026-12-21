@@ -197,7 +197,14 @@
     {
       $Key=Count($Args)? $Name.Serialize($Args):$Name;
     //this->Log('Log', 'GetSinlgeton(', $Key ,')[', Implode(', ', Array_Keys($S)), ']');
-      Return $this->_Singleton[$Key] ??= $this->Create_Object($Name, $Args, $Mode);
+      Return $this->_Singleton[$Key] ??= $this->_Create_Singleton($Name, $Args, $Mode);
+    }
+ 
+    Function _Create_Singleton($Name, Array $Args, Array $Mode)
+    {
+      $Res = $this->Create_Object($Name, $Args, $Mode);
+      $this->UnMark($Res);
+      Return $Res;
     }
  
     Function Object($Name, Array $Args=[], Array $Mode=[])
@@ -304,7 +311,7 @@
     Var $Map;
   
     Function OnCreated   ($Obj, $Args) { $this->Map[$Obj]??=$this->Map[$Args['Object_Outer']?? $this]?? True; }
-    Function UnMark      ($Obj       ) { $this->Map[$Obj]=False ; }
+    Function UnMark      ($Obj       ) { $this->Map[$Obj]=False ; } //TODO: Check has already unmarked and change method name
     Function OnDestroyed ($Obj       ) { $this->Map[$Obj]=Null  ; }
     
     Function CheckHasntDestroyed()

@@ -2,7 +2,9 @@
   for($F=__FILE__; $F;) if(@include($F=DirName($F)).'/Using.php') break;
 
   $Loader->GetLogger()->ScriptLog();
+
   $Test=$Loader->Create_Object('/UnitTest/Suite');
   $Test->StartDir(__Dir__);
+  $Test->Dispose();
 
   $Loader->Dispose();

@@ -56,6 +56,12 @@
       Parent::_Init($Args);
     }
     
+    Function _Dispose()
+    {
+      $this->Validator->Dispose(); $this->Validator=Null;
+      Parent::_Dispose();
+    }
+    
     Function Node($Node)
     {
       Switch(GetType($Node))

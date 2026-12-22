@@ -3,6 +3,7 @@
   $this->Load_Class     ('/UnitTest/Assert');
   $this->Load_Type      ('/UnitTest/Plan/Case');
   $this->Load_Type      ('/UnitTest/Plan/Test');
+  $this->Load_Type      ('/UnitTest/Plan/RunState');
   $this->Load_Interface ('/UnitTest/Report');
   $this->Load_Interface ('/UnitTest/Modifier');
   $this->Load_Trait     ('/UnitTest/Asserts');
@@ -12,6 +13,7 @@
   Use \WLib\UnitTest\T_Report As TReport;
   Use \WLib\UnitTest\Plan\T_Case;
   Use \WLib\UnitTest\Plan\T_Test;
+  Use \WLib\UnitTest\Plan\T_RunState;
   Use \WLib\UnitTest\I_Report;
   Use \WLib\UnitTest\I_Modifier;
 
@@ -81,37 +83,11 @@
         $this->Reporter->Report_End($Result);
     }
 
-    Protected Function _BeginRun():Array
-    {
-      $Assert=\WLib\UnitTest\C_Assert::Get();
-      $OldContext=$Assert->GetContext();
-      $Assert->SetContext($this);
-      $OldReporter=$this->Reporter;
-      If(!$this->Reporter)
-        $this->Reporter=New \WLib\UnitTest\Report\C_Log($this->Object_GetLoader()->GetLogger());
-      Return [$Assert, $OldContext, $OldReporter];
-    }
-
-    Protected Function _EndRun(Array $State):Void
-    {
-      $Assert      =$State[0];
-      $OldContext  =$State[1];
-      $OldReporter =$State[2];
-      $Assert->SetContext($OldContext);
-      $this->Reporter=$OldReporter;
-    }
-
     Function RunTest($Object)
     {
-      $State=$this->_BeginRun();
-      Try
-      {
-        $this->RunTest_Core($Object);
-      }
-      Finally
-      {
-        $this->_EndRun($State);
-      }
+      // Keep this object alive until RunTest ends: its destructor restores the context.
+      $RunState=T_RunState::Begin($this);
+      $this->RunTest_Core($Object);
     }
 
     Protected Function RunTest_Core($Object)
@@ -162,10 +138,7 @@
             'Type'=>'Method', 'Name'=>$Method_Name, 'Groups'=>$Groups, 'Tags'=>$Tags,
           ]));
 
-          If($Test->Args!==Null)
-            $Args=$Test->Args;
-          Else
-            $Args=$Test->ResolveArgs($this->Argumets_ValueByType, $this->Argumets_ValueByName);
+          $Args=$Test->ResolveArgs($this->Argumets_ValueByType, $this->Argumets_ValueByName);
           If($Args===False)
           {
             $ExceptionResult=New TReport([

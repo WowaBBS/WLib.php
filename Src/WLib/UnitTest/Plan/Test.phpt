@@ -30,6 +30,9 @@ Class T_Test
 
   Function ResolveArgs(Array $ValueByType, Array $ValueByName)
   {
+    If($this->Args!==Null)
+      Return $this->Args;
+
     $Args=[];
     ForEach($this->Parameters As $Parameter)
     {

@@ -54,22 +54,16 @@ Class C_Modifier Implements \WLib\UnitTest\I_Modifier
     )));
   }
 
-  Protected Function _DatasetArgs(Array $Parameters, Array $Data, Bool &$Found):Array
+  Protected Function _DatasetArgs(Array $Parameters, Array $Data):Array
   {
     $Args=[];
-    $Found=True;
     ForEach($Parameters As $Index=>$Parameter)
     {
       $Name=$Parameter['Name'];
       If(Array_Key_Exists($Name, $Data))
-        $Args[]=$Data[$Name];
+        $Args[$Name]=$Data[$Name];
       ElseIf(Array_Key_Exists($Index, $Data))
-        $Args[]=$Data[$Index];
-      Else
-      {
-        $Found=False;
-        $Args[]=Null;
-      }
+        $Args[$Name]=$Data[$Index];
     }
     Return $Args;
   }
@@ -133,10 +127,7 @@ Class C_Modifier Implements \WLib\UnitTest\I_Modifier
         {
           $DataSet=Clone $Test;
           $DataSet->Name=$Name.'['.$DatasetName.']';
-          $Found=False;
-          $Args=$this->_DatasetArgs($Test->Parameters, $DataArgs, $Found);
-          If($Found)
-            $DataSet->Args=$Args;
+          $DataSet->Args=$this->_DatasetArgs($Test->Parameters, $DataArgs);
           $Tests[]=$DataSet;
         }
         Continue;

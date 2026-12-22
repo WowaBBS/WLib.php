@@ -2,6 +2,8 @@
   $this->Load_Class('/UnitTest/Case');
   $this->Load_Class('/UnitTest/Report/Memory');
   $this->Load_UnitTest('/UnitTest/Attr/Sample');
+  $this->Load_UnitTest('/UnitTest/Attr/SkipClass');
+  $this->Load_UnitTest('/UnitTest/Attr/ProviderError');
 
   Class Test_UnitTest_Attr Extends C_UnitTest_Case
   {
@@ -44,6 +46,8 @@
       $Ctx=$Sample->Test_GetContext();
       $Reporter=New \WLib\UnitTest\Report\C_Memory();
       $Ctx->SetReport($Reporter);
+      $Sample->Test_Register_Argument_Name_Value('B', 2);
+      $Sample->Test_Register_Argument_Name_Value('Value', 3);
       $this->Quiet(Fn()=>$Sample->Test_Run());
       $Events=$Reporter->Events;
 
@@ -71,6 +75,15 @@
       $AfterSkipped=$this->FindEnd($Events, 'TestAfterSkipped');
       $this->Check('Depends on skipped skipped'     , $AfterSkipped && $AfterSkipped['Skipped']===True && Str_Contains($AfterSkipped['Message'], 'TestSkipped'));
 
+      $Partial=$this->FindEnd($Events, 'TestPartialArgs[part]');
+      $this->Check('DataProvider partial args'      , $Partial && $Partial['Passed']===True);
+      $Unknown=$this->FindEnd($Events, 'TestUnknownDependency');
+      $this->Check('Unknown dependency skipped'     , $Unknown && $Unknown['Skipped']===True && $Unknown['Message']==='Unknown dependency: TestMissingDependency');
+      $CycleA=$this->FindEnd($Events, 'TestCycleA');
+      $CycleB=$this->FindEnd($Events, 'TestCycleB');
+      $this->Check('Depends cycle A skipped'        , $CycleA && $CycleA['Skipped']===True && $CycleA['Message']==='Dependency failed: TestCycleB');
+      $this->Check('Depends cycle B skipped'        , $CycleB && $CycleB['Skipped']===True && $CycleB['Message']==='Dependency not finished: TestCycleA');
+
       $ExceptionPassed=[];
       ForEach($Events As $Event)
         If($Event['Event']==='End' && $Event['Type']==='Exception')
@@ -83,6 +96,39 @@
           $Case=$Event;
       $this->Check('Case failed by mismatch'        , $Case && $Case['Passed']===False);
 
+      $Sample->Dispose();
+    }
+
+    Function TestClassSkip()
+    {
+      $Loader=$this->Object_GetLoader();
+      $Sample=$Loader->Create_UnitTest('/UnitTest/Attr/SkipClass');
+      $Reporter=New \WLib\UnitTest\Report\C_Memory();
+      $Sample->Test_GetContext()->SetReport($Reporter);
+      $this->Quiet(Fn()=>$Sample->Test_Run());
+      $Skipped=$this->FindEnd($Reporter->Events, 'TestRun');
+      $this->Check('Class Skip attribute'           , $Skipped && $Skipped['Skipped']===True && $Skipped['Message']==='class skip');
+      $Sample->Dispose();
+    }
+
+    Function TestProviderErrors()
+    {
+      $Loader=$this->Object_GetLoader();
+      $Sample=$Loader->Create_UnitTest('/UnitTest/Attr/ProviderError');
+      $Reporter=New \WLib\UnitTest\Report\C_Memory();
+      $Sample->Test_GetContext()->SetReport($Reporter);
+      $this->Quiet(Fn()=>$Sample->Test_Run());
+      $Events=$Reporter->Events;
+      $Missing=$this->FindEnd($Events, 'TestMissingProvider');
+      $Empty=$this->FindEnd($Events, 'TestEmptyProvider');
+      $Messages=[];
+      ForEach($Events As $Event)
+        If($Event['Type']==='Exception')
+          $Messages[]=$Event['Message'];
+      $this->Check('DataProvider error fails method' , $Missing && $Missing['Passed']===False);
+      $this->Check('DataProvider empty fails method' , $Empty && $Empty['Passed']===False);
+      $this->Check('DataProvider missing reported'   , In_Array('Data provider not found: MissingProvider', $Messages));
+      $this->Check('DataProvider empty reported'     , In_Array('Data provider returned no data: EmptyProvider', $Messages));
       $Sample->Dispose();
     }
   }

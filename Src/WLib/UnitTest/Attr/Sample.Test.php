@@ -26,6 +26,19 @@
       ];
     }
 
+    #[DataProvider('ProvidePartial')]
+    Function TestPartialArgs($A, $B, $Value)
+    {
+      Return $this->AssertSame(6, $A+$B+$Value, 'partial args');
+    }
+
+    Static Function ProvidePartial():Array
+    {
+      Return [
+        'part'=>['A'=>1],
+      ];
+    }
+
     #[Skip('not ready')]
     Function TestSkipped()
     {
@@ -67,5 +80,23 @@
     Function TestRegexExpected()
     {
       Throw New \RuntimeException('boom', 9);
+    }
+
+    #[Depends('TestMissingDependency')]
+    Function TestUnknownDependency()
+    {
+      Return $this->AssertTrue(True);
+    }
+
+    #[Depends('TestCycleB')]
+    Function TestCycleA()
+    {
+      Return $this->AssertTrue(True);
+    }
+
+    #[Depends('TestCycleA')]
+    Function TestCycleB()
+    {
+      Return $this->AssertTrue(True);
     }
   }

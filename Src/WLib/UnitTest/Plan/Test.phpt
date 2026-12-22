@@ -30,13 +30,23 @@ Class T_Test
 
   Function ResolveArgs(Array $ValueByType, Array $ValueByName)
   {
-    If($this->Args!==Null)
-      Return $this->Args;
-
     $Args=[];
-    ForEach($this->Parameters As $Parameter)
+    ForEach($this->Parameters As $Index=>$Parameter)
     {
       $Arg_Name=$Parameter['Name'];
+      If($this->Args!==Null)
+      {
+        If(Array_Key_Exists($Arg_Name, $this->Args))
+        {
+          $Args[]=$this->Args[$Arg_Name];
+          Continue;
+        }
+        If(Array_Key_Exists($Index, $this->Args))
+        {
+          $Args[]=$this->Args[$Index];
+          Continue;
+        }
+      }
       If(Array_Key_Exists($Arg_Name, $ValueByName))
       {
         $Args[]=$ValueByName[$Arg_Name];

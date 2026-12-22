@@ -198,9 +198,14 @@
 
     Protected Function RunTest_Core($Object)
     {
-        $Case=$this->_BuildCase($Object);
-        ForEach($this->Modifiers As $Modifier)
-          $Case=$Modifier->Modifier_Modify($Object, $Case);
+      $Case=$this->_BuildCase($Object);
+      ForEach($this->Modifiers As $Modifier)
+        $Case=$Modifier->Modifier_Modify($Object, $Case);
+      $this->_RunCase($Case);
+    }
+
+    Protected Function _RunCase(Array $Case):Void
+    {
         $CaseName=$Case['Name'];
         $CaseGroups=$Case['Groups'];
         $CaseTags=$Case['Tags'];

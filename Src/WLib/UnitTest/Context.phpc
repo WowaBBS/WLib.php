@@ -116,93 +116,9 @@
       }
     }
 
-    Protected Function _GetTestMethods(ReflectionClass $Class):Array
-    {
-      $Res=[];
-      $CaseName=$Class->GetName();
-      ForEach($Class->GetMethods() As $Method)
-      {
-        If($Method->GetDeclaringClass()->GetName()!==$CaseName) Continue; //TODO: AllowClasses
-        If($Method->IsAbstract()) Continue;
-
-        $Method_Name=$Method->GetShortName();
-        If(!Str_Starts_With($Method_Name, 'Test')) Continue;
-        $Res[]=$Method;
-      }
-      Return $Res;
-    }
-
-    Protected Function _GetMethodArgs(Array $Parameters)
-    {
-      $ValueByType=$this->Argumets_ValueByType;
-      $ValueByName=$this->Argumets_ValueByName;
-      $Args=[];
-      ForEach($Parameters As $Parameter)
-      {
-        $Arg_Name=$Parameter['Name'];
-        If(Array_Key_Exists($Arg_Name, $ValueByName))
-        {
-          $Args[]=$ValueByName[$Arg_Name];
-          Continue;
-        }
-        $Type=$Parameter['Type'];
-        If(Array_Key_Exists($Type, $ValueByType))
-        {
-          $Args[]=$ValueByType[$Type];
-          Continue;
-        }
-        Return False;
-      }
-      Return $Args;
-    }
-
-    Protected Function _BuildCase($Object):T_Case
-    {
-      $Class=New ReflectionClass($Object);
-      $Tests=[];
-      ForEach($this->_GetTestMethods($Class) As $Method)
-      {
-        $Parameters=[];
-        ForEach($Method->GetParameters() As $Parameter)
-          $Parameters[]=[
-            'Name'=>$Parameter->GetName(),
-            'Type'=>(String)$Parameter->GetType(),
-          ];
-        $Tests[]=New T_Test([
-          'Name'       =>$Method->GetShortName(),
-          'Parameters' =>$Parameters,
-          'Invoke'     =>Static Fn(Array $Args)=>$Method->InvokeArgs($Object, $Args),
-          'Depends'    =>[],
-          'Attributes' =>$Method->GetAttributes(),
-        ]);
-      }
-      Return New T_Case([
-        'Name'       =>$Class->GetName(),
-        'Groups'     =>[],
-        'Tags'       =>[],
-        'Skip'       =>False,
-        'Attributes' =>$Class->GetAttributes(),
-        'Tests'      =>$Tests,
-      ]);
-    }
-
-    Protected Function _Visit(String $Name, Array $ByName, Array &$Order, Array &$Visited):Void
-    {
-      If(IsSet($Visited[$Name]))
-        Return;
-      $Visited[$Name]=True;
-      If(IsSet($ByName[$Name]))
-      {
-        ForEach($ByName[$Name]->Depends As $Depend)
-          If(IsSet($ByName[$Depend]))
-            $this->_Visit($Depend, $ByName, $Order, $Visited);
-        $Order[]=$Name;
-      }
-    }
-
     Protected Function RunTest_Core($Object)
     {
-      $Case=$this->_BuildCase($Object);
+      $Case=T_Case::FromObject($Object);
       ForEach($this->Modifiers As $Modifier)
         $Case=$Modifier->Modifier_Modify($Object, $Case);
       $this->_RunCase($Case);
@@ -219,13 +135,8 @@
         ]));
         $CasePassed=True;
 
-        $ByName=[];
-        ForEach($Case->Tests As $Test)
-          $ByName[$Test->Name]=$Test;
-
-        $Order=[]; $Visited=[];
-        ForEach(Array_Keys($ByName) As $Name)
-          $this->_Visit($Name, $ByName, $Order, $Visited);
+        $ByName=$Case->ByName();
+        $Order=$Case->Order();
 
         $Results=[];
         ForEach($Order As $Name)
@@ -282,7 +193,7 @@
           If($Test->Args!==Null)
             $Args=$Test->Args;
           Else
-            $Args=$this->_GetMethodArgs($Test->Parameters);
+            $Args=$Test->ResolveArgs($this->Argumets_ValueByType, $this->Argumets_ValueByName);
           If($Args===False)
           {
             $ExceptionResult=New TReport([

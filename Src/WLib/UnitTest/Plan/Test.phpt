@@ -27,4 +27,26 @@ Class T_Test
     $this->Groups           =$Args['Groups'           ]?? [];
     $this->Tags             =$Args['Tags'             ]?? [];
   }
+
+  Function ResolveArgs(Array $ValueByType, Array $ValueByName)
+  {
+    $Args=[];
+    ForEach($this->Parameters As $Parameter)
+    {
+      $Arg_Name=$Parameter['Name'];
+      If(Array_Key_Exists($Arg_Name, $ValueByName))
+      {
+        $Args[]=$ValueByName[$Arg_Name];
+        Continue;
+      }
+      $Type=$Parameter['Type'];
+      If(Array_Key_Exists($Type, $ValueByType))
+      {
+        $Args[]=$ValueByType[$Type];
+        Continue;
+      }
+      Return False;
+    }
+    Return $Args;
+  }
 }

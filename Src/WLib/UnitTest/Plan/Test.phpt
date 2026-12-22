@@ -49,4 +49,11 @@ Class T_Test
     }
     Return $Args;
   }
+
+  Function MatchesException(\Throwable $Exception):Bool
+  {
+    If($this->ExpectedException===Null)
+      Return False;
+    Return (Bool)($this->ExpectedException)($Exception);
+  }
 }

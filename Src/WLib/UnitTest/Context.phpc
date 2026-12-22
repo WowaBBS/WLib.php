@@ -19,7 +19,7 @@
   {
     Var $Argumets_ValueByType=[];
     Var $Argumets_ValueByName=[];
-    Var $ExpectException;
+
     Var $IsFailed  =False;
     Var $Reporter  =Null;
     Var $Modifiers =[];
@@ -81,8 +81,6 @@
         $this->Reporter->Report_End($Result);
     }
 
-    Function ExpectException($Exception) { $this->ExpectException=$Exception; }
-
     Protected Function _BeginRun():Array
     {
       $Assert=\WLib\UnitTest\C_Assert::Get();
@@ -129,7 +127,6 @@
         $CaseName   =$Case->Name   ;
         $CaseGroups =$Case->Groups ;
         $CaseTags   =$Case->Tags   ;
-        $CaseSkip   =$Case->Skip   ;
         $this->Report_Begin(New TReport([
           'Type'=>'Case', 'Name'=>$CaseName, 'Groups'=>$CaseGroups, 'Tags'=>$CaseTags,
         ]));
@@ -144,43 +141,18 @@
           $Test=$ByName[$Name];
           $Method_Name=$Name;
 
-          $Skip    =$Test->Skip    ;
           $Groups  =$Test->Groups  ;
           $Tags    =$Test->Tags    ;
-          $Depends =$Test->Depends ;
+          $Skip=$Case->SkipReason($Test, $Results);
 
-          If(!$Skip)
-            $Skip=$CaseSkip;
-
-          If(!$Skip)
-            ForEach($Depends As $Depend)
-            {
-              If(!IsSet($ByName[$Depend]))
-              {
-                $Skip='Unknown dependency: '.$Depend;
-                Break;
-              }
-              If(!IsSet($Results[$Depend]))
-              {
-                $Skip='Dependency not finished: '.$Depend;
-                Break;
-              }
-              $Result=$Results[$Depend];
-              If($Result['Skipped'] || !$Result['Passed'])
-              {
-                $Skip='Dependency failed: '.$Depend;
-                Break;
-              }
-            }
-
-          If($Skip)
+          If($Skip!==Null)
           {
             $this->Report_Begin(New TReport([
               'Type'=>'Method', 'Name'=>$Method_Name, 'Groups'=>$Groups, 'Tags'=>$Tags,
             ]));
             $this->Report_End(New TReport([
               'Type'=>'Method', 'Name'=>$Method_Name, 'Passed'=>True, 'Skipped'=>True,
-              'Message'=>Is_String($Skip)? $Skip:'', 'Groups'=>$Groups, 'Tags'=>$Tags,
+              'Message'=>$Skip, 'Groups'=>$Groups, 'Tags'=>$Tags,
             ]));
             $Results[$Method_Name]=['Passed'=>True, 'Skipped'=>True];
             Continue;
@@ -210,8 +182,7 @@
             Continue;
           }
 
-          $ExpectedException=$Test->ExpectedException;
-          $Ok=$this->_InvokeMethod($Test->Invoke, $Args, $ExpectedException);
+          $Ok=$this->_InvokeMethod($Test, $Args);
 
           $this->Report_End(New TReport([
             'Type'=>'Method', 'Name'=>$Method_Name, 'Passed'=>$Ok, 'Groups'=>$Groups, 'Tags'=>$Tags,
@@ -227,15 +198,15 @@
         ]));
     }
 
-    Protected Function _InvokeMethod(Callable $Invoke, Array $Args, $ExpectedException=Null):Bool
+    Protected Function _InvokeMethod(T_Test $Test, Array $Args):Bool
     {
-      $OldExpectException=$this->ExpectException;
       Try
       {
         $this->IsFailed=False;
         $Ok=False;
+        $Invoke=$Test->Invoke;
         $Invoke($Args);
-        If(!$this->ExpectException && $ExpectedException===Null)
+        If($Test->ExpectedException===Null)
           $Ok=!$this->IsFailed;
       }
       Catch(Throwable $e)
@@ -247,11 +218,7 @@
           'Exception'=>$e,
         ]);
         $this->Report_Begin($ExceptionResult);
-        $Matched=False;
-        If($ExpectedException!==Null)
-          $Matched=(Bool)$ExpectedException($e);
-        ElseIf($this->ExpectException)
-          $Matched=$e InstanceOf $this->ExpectException;
+        $Matched=$Test->MatchesException($e);
 
         If($Matched)
           $Ok=!$this->IsFailed;
@@ -259,7 +226,6 @@
         $ExceptionResult->Passed=$Matched;
         $this->Report_End($ExceptionResult);
       }
-      $this->ExpectException=$OldExpectException;
       Return $Ok;
     }
 

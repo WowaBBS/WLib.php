@@ -3,6 +3,7 @@
   
   Use T_URI_UUID_UUID As UUID;
   Use C_URI_UUID_Factory As Factory;
+  Use WLib\UnitTest\Attr\A_ExpectedException As ExpectedException;
   
   // Taken from
   // https://github.com/oittaa/uuid-php/blob/master/tests/UuidTest.php
@@ -26,9 +27,9 @@
       $f->OverrideTime();
     }
     
+    #[ExpectedException(\TypeError::class)]
     Function TestCannotBeCreatedFromInvalidNamespace(Factory $f)
     {
-      $this->ExpectException(\TypeError::class); //\InvalidArgumentException::class
       $f->v5('invalid', 'php.net');
     }
     

@@ -85,6 +85,28 @@ Class T_Case
     Return $Order;
   }
 
+  Function SkipReason(T_Test $Test, Array $Results):?String
+  {
+    $Skip=$Test->Skip;
+    If(!$Skip)
+      $Skip=$this->Skip;
+    If($Skip)
+      Return Is_String($Skip)? $Skip:'';
+
+    $ByName=$this->ByName();
+    ForEach($Test->Depends As $Depend)
+    {
+      If(!IsSet($ByName[$Depend]))
+        Return 'Unknown dependency: '.$Depend;
+      If(!IsSet($Results[$Depend]))
+        Return 'Dependency not finished: '.$Depend;
+      $Result=$Results[$Depend];
+      If($Result['Skipped'] || !$Result['Passed'])
+        Return 'Dependency failed: '.$Depend;
+    }
+    Return Null;
+  }
+
   Protected Function _Visit(String $Name, Array $ByName, Array &$Order, Array &$Visited):Void
   {
     If(IsSet($Visited[$Name]))

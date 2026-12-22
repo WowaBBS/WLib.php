@@ -148,7 +148,16 @@ Class C_Assert Extends \C_Object
   Function _Fail($Message, String $Text='', String $Level='Error', String $Kind='Assert',
     $Expected=Null, $Actual=Null, $Diff=Null):Bool
   {
-    $this->_Report($Kind, False, $Message, $Expected, $Actual, $Diff);
+    If($this->Context)
+      $this->_Report($Kind, False, $Message, $Expected, $Actual, $Diff);
+    Else
+    {
+      $Line='['.$Kind.'] failed'.($Message!==''? ': '.$Message:'');
+      $Item=$this->Log($Level, $Line);
+      If($Text!=='')
+        $Item->Add("\n".$Text);
+      $Item->BackTrace(1);
+    }
     Return True;
   }
 

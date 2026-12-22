@@ -117,7 +117,9 @@ Class C_Modifier Implements \WLib\UnitTest\I_Modifier
         {
           $Test->Parameters =[];
           $Test->Args       =[];
-          $Test->Invoke     =Static Function(Array $Args) Use ($ProviderError) { Throw $ProviderError; };
+          $Message=$ProviderError->GetMessage();
+          $Code   =(Int)$ProviderError->GetCode();
+          $Test->Invoke     =Static Function(Array $Args) Use ($Message, $Code) { Throw New \RuntimeException($Message, $Code); };
 
           $Tests[]=$Test;
           Continue;

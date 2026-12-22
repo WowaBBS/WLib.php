@@ -1,11 +1,11 @@
 <?
-  $this->Load_Class    ('/Object');
-  $this->Load_Class    ('/UnitTest/Assert');
-  $this->Load_Interface('/UnitTest/Report');
-  $this->Load_Interface('/UnitTest/Modifier');
-  $this->Load_Trait    ('/UnitTest/Asserts');
-  $this->Load_Class    ('/UnitTest/Report/Log');
-  $this->Load_Class    ('/UnitTest/Report/List');
+  $this->Load_Class     ('/Object');
+  $this->Load_Class     ('/UnitTest/Assert');
+  $this->Load_Interface ('/UnitTest/Report');
+  $this->Load_Interface ('/UnitTest/Modifier');
+  $this->Load_Trait     ('/UnitTest/Asserts');
+  $this->Load_Class     ('/UnitTest/Report/Log');
+  $this->Load_Class     ('/UnitTest/Report/List');
 
   Use \WLib\UnitTest\T_Report As TReport;
   Use \WLib\UnitTest\I_Report;
@@ -16,9 +16,9 @@
     Var $Argumets_ValueByType=[];
     Var $Argumets_ValueByName=[];
     Var $ExpectException;
-    Var $IsFailed =False;
-    Var $Reporter =Null;
-    Var $Modifiers=[];
+    Var $IsFailed  =False;
+    Var $Reporter  =Null;
+    Var $Modifiers =[];
 
     Function _Init(Array $Args)
     {
@@ -92,9 +92,9 @@
 
     Protected Function _EndRun(Array $State):Void
     {
-      $Assert=$State[0];
-      $OldContext=$State[1];
-      $OldReporter=$State[2];
+      $Assert      =$State[0];
+      $OldContext  =$State[1];
+      $OldReporter =$State[2];
       $Assert->SetContext($OldContext);
       $this->Reporter=$OldReporter;
     }
@@ -165,20 +165,20 @@
             'Type'=>(String)$Parameter->GetType(),
           ];
         $Tests[]=[
-          'Name'      =>$Method->GetShortName(),
-          'Parameters'=>$Parameters,
-          'Invoke'    =>Static Fn(Array $Args)=>$Method->InvokeArgs($Object, $Args),
-          'Depends'   =>[],
-          'Attributes'=>$Method->GetAttributes(),
+          'Name'       =>$Method->GetShortName(),
+          'Parameters' =>$Parameters,
+          'Invoke'     =>Static Fn(Array $Args)=>$Method->InvokeArgs($Object, $Args),
+          'Depends'    =>[],
+          'Attributes' =>$Method->GetAttributes(),
         ];
       }
       Return [
-        'Name'  =>$Class->GetName(),
-        'Groups'=>[],
-        'Tags'  =>[],
-        'Skip'  =>False,
-        'Attributes'=>$Class->GetAttributes(),
-        'Tests' =>$Tests,
+        'Name'       =>$Class->GetName(),
+        'Groups'     =>[],
+        'Tags'       =>[],
+        'Skip'       =>False,
+        'Attributes' =>$Class->GetAttributes(),
+        'Tests'      =>$Tests,
       ];
     }
 
@@ -206,10 +206,10 @@
 
     Protected Function _RunCase(Array $Case):Void
     {
-        $CaseName=$Case['Name'];
-        $CaseGroups=$Case['Groups'];
-        $CaseTags=$Case['Tags'];
-        $CaseSkip=$Case['Skip'];
+        $CaseName   =$Case['Name'   ];
+        $CaseGroups =$Case['Groups' ];
+        $CaseTags   =$Case['Tags'   ];
+        $CaseSkip   =$Case['Skip'   ];
         $this->Report_Begin(New TReport([
           'Type'=>'Case', 'Name'=>$CaseName, 'Groups'=>$CaseGroups, 'Tags'=>$CaseTags,
         ]));
@@ -228,12 +228,14 @@
         {
           $Test=$ByName[$Name];
           $Method_Name=$Name;
-          $Skip=Array_Key_Exists('Skip', $Test)? $Test['Skip']:False;
+
+          $Skip    =Array_Key_Exists('Skip'    ,$Test)? $Test['Skip'    ]:False;
+          $Groups  =Array_Key_Exists('Groups'  ,$Test)? $Test['Groups'  ]:[];
+          $Tags    =Array_Key_Exists('Tags'    ,$Test)? $Test['Tags'    ]:[];
+          $Depends =Array_Key_Exists('Depends' ,$Test)? $Test['Depends' ]:[];
+
           If(!$Skip)
             $Skip=$CaseSkip;
-          $Groups=Array_Key_Exists('Groups', $Test)? $Test['Groups']:[];
-          $Tags=Array_Key_Exists('Tags', $Test)? $Test['Tags']:[];
-          $Depends=Array_Key_Exists('Depends', $Test)? $Test['Depends']:[];
 
           If(!$Skip)
             ForEach($Depends As $Depend)
@@ -335,15 +337,11 @@
           $Matched=(Bool)$ExpectedException($e);
         ElseIf($this->ExpectException)
           $Matched=$e InstanceOf $this->ExpectException;
+
         If($Matched)
-        {
           $Ok=!$this->IsFailed;
-          $ExceptionResult->Passed=True;
-        }
-        Else
-        {
-          $ExceptionResult->Passed=False;
-        }
+        
+        $ExceptionResult->Passed=$Matched;
         $this->Report_End($ExceptionResult);
       }
       $this->ExpectException=$OldExpectException;

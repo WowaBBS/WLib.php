@@ -4,17 +4,17 @@ NameSpace WLib\UnitTest\Attr;
 #[\Attribute(\Attribute::TARGET_METHOD)]
 Class A_ExpectedException
 {
-  Var $Class       ='';
-  Var $Message     =Null;
-  Var $Code        =Null;
-  Var $MessageRegex=False;
+  Var $Class        =    '' ;
+  Var $Message      = Null  ;
+  Var $Code         = Null  ;
+  Var $MessageRegex = False ;
 
   Function __Construct(String $Class, ?String $Message=Null, ?Int $Code=Null, Bool $MessageRegex=False)
   {
-    $this->Class       =$Class;
-    $this->Message     =$Message;
-    $this->Code        =$Code;
-    $this->MessageRegex=$MessageRegex;
+    $this->Class        =$Class        ;
+    $this->Message      =$Message      ;
+    $this->Code         =$Code         ;
+    $this->MessageRegex =$MessageRegex ;
   }
 
   Function Match(\Throwable $Exception):Bool

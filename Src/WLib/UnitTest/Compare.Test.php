@@ -34,25 +34,25 @@
     Function TestDefaults()
     {
       $C=T_Compare::Root();
-      $this->Check('int equal'                    , $C->IsEqual(1, 1));
+      $this->Check('int equal'                    ,  $C->IsEqual(1, 1));
       $this->Check('int differ'                   , !$C->IsEqual(1, 2));
       $this->Check('1 vs "1" differs (strict)'    , !$C->IsEqual(1, '1'));
       $this->Check('1 vs "1" loose'               , (T_Compare::Root(['Strict'=>False]))->IsEqual(1, '1'));
 
       $this->Check('floats differ without delta'  , !$C->IsEqual(0.1+0.2, 0.3));
-      $this->Check('floats equal with delta'      , (T_Compare::Root(['Delta'=>1e-9]))->IsEqual(0.1+0.2, 0.3));
+      $this->Check('floats equal with delta'      ,  (T_Compare::Root(['Delta'=>1e-9 ]))->IsEqual(0.1+0.2, 0.3));
       $this->Check('delta respected for small'    , !(T_Compare::Root(['Delta'=>1e-20]))->IsEqual(0.1+0.2, 0.3));
 
       $this->Check('strings case differ'          , !$C->IsEqual('a', 'A'));
       $this->Check('strings case ignored'         , (T_Compare::Root(['CaseSensitive'=>False]))->IsEqual('a', 'A'));
       $this->Check('strings trim ignored'         , (T_Compare::Root(['Trim'=>True]))->IsEqual(' a ', 'a'));
 
-      $this->Check('null equal'                   , $C->IsEqual(Null, Null));
+      $this->Check('null equal'                   ,  $C->IsEqual(Null, Null));
       $this->Check('null vs false'                , !$C->IsEqual(Null, False));
-      $this->Check('nan equal'                    , $C->IsEqual(NAN, NAN));
+      $this->Check('nan equal'                    ,  $C->IsEqual(NAN, NAN));
       $this->Check('inf mismatch'                 , !$C->IsEqual(INF, -INF));
 
-      $this->Check('array equal'                  , $C->IsEqual(['a'=>1, 'b'=>[2, 3]], ['a'=>1, 'b'=>[2, 3]]));
+      $this->Check('array equal'                  ,  $C->IsEqual(['a'=>1, 'b'=>[2, 3]], ['a'=>1, 'b'=>[2, 3]]));
       $this->Check('array value differ'           , !$C->IsEqual(['a'=>1], ['a'=>2]));
 
       $D1=$C->Diff(['a'=>1], ['a'=>2]);
@@ -149,18 +149,18 @@
         'Qty'          =>T_Compare::Number(['Delta'=>0.5]),
         'Items.*.Price'=>['Delta'=>0.01],
       ]]);
-      $this->Check('ByField returns the rule'     , $CmpF->ByField('Qty') InstanceOf $CN);
-      $this->Check('ByField Delta is a field'     , $CmpF->ByField('Qty')->Delta===0.5);
-      $this->Check('ByField returns a node'       , $CmpF->ByField('Items') InstanceOf T_Root);
-      $this->Check('ByPath returns a node'        , $CmpF->ByPath(['Items','0']) InstanceOf T_Root);
-      $this->Check('ByPath returns a rule'        , $CmpF->ByPath(['Items','2','Price']) InstanceOf $CN);
-      $this->Check('ByPath rule Delta'            , $CmpF->ByPath(['Items','2','Price'])->Delta===0.01);
-      $this->Check('tree rule applies'            , $CmpF->IsEqual(['Items'=>[['Price'=>10.0]]], ['Items'=>[['Price'=>10.005]]]));
+      $this->Check('ByField returns the rule'     ,  $CmpF->ByField('Qty') InstanceOf $CN);
+      $this->Check('ByField Delta is a field'     ,  $CmpF->ByField('Qty')->Delta===0.5);
+      $this->Check('ByField returns a node'       ,  $CmpF->ByField('Items') InstanceOf T_Root);
+      $this->Check('ByPath returns a node'        ,  $CmpF->ByPath(['Items','0']) InstanceOf T_Root);
+      $this->Check('ByPath returns a rule'        ,  $CmpF->ByPath(['Items','2','Price']) InstanceOf $CN);
+      $this->Check('ByPath rule Delta'            ,  $CmpF->ByPath(['Items','2','Price'])->Delta===0.01);
+      $this->Check('tree rule applies'            ,  $CmpF->IsEqual(['Items'=>[['Price'=>10.0]]], ['Items'=>[['Price'=>10.005]]]));
       $this->Check('tree rule bounded'            , !$CmpF->IsEqual(['Items'=>[['Price'=>10.0]]], ['Items'=>[['Price'=>10.02]]]));
 
       $CmpA=T_Compare::Root([
         'Fields'=>[
-          'Qty'=>T_Compare::Number(['Delta'=>0.5]),
+          'Qty'=>T_Compare::Number(['Delta'=>0.5 ]),
           '*'  =>T_Compare::Number(['Delta'=>0.25]),
         ],
       ]);
@@ -178,7 +178,7 @@
 
       $Override=T_Compare::Root(['Fields'=>[
         'Qty'      =>T_Compare::Number(['Delta'=>0.01]),
-        'Items.Qty'=>T_Compare::Number(['Delta'=>0.5]),
+        'Items.Qty'=>T_Compare::Number(['Delta'=>0.5 ]),
       ]]);
       $this->Check('nested node overrides rule'   , $Override->IsEqual(['Items'=>['Qty'=>10.0]], ['Items'=>['Qty'=>10.4]]));
       $this->Check('root rule outside nested node', $Override->IsEqual(['Qty'=>10.0], ['Qty'=>10.005]));
@@ -186,8 +186,8 @@
       $Str=T_Compare::String(['CaseSensitive'=>False]);
       $this->Check('child string standalone'      , $Str->IsEqual('a', 'A'));
       $Num=T_Compare::Number(['Delta'=>0.1]);
-      $this->Check('child number standalone'      , $Num->IsEqual(1.0, 1.05));
-      $this->Check('child number standalone diff' , !$Num->IsEqual(1.0, 1.2));
+      $this->Check('child number standalone'      ,  $Num->IsEqual(1.0, 1.05));
+      $this->Check('child number standalone diff' , !$Num->IsEqual(1.0, 1.2 ));
       $this->Check('child format'                 , Str_Contains($Num->Format($Num->Diff(1.0, 1.2)), 'delta'));
     }
 
@@ -234,10 +234,10 @@
     {
       $Root=T_Compare::Root();
       $Id=$Root->ByType('Identity');
-      $this->Check('ByType Identity is T_Identity', $Id InstanceOf T_Identity);
-      $this->Check('Identity: 1 vs 1'             , $Id->IsEqual(1, 1));
+      $this->Check('ByType Identity is T_Identity',  $Id InstanceOf T_Identity);
+      $this->Check('Identity: 1 vs 1'             ,  $Id->IsEqual(1, 1));
       $this->Check('Identity: 1 vs "1" false'     , !$Id->IsEqual(1, '1'));
-      $this->Check('Identity: NaN identical'      , $Id->IsEqual(NAN, NAN));
+      $this->Check('Identity: NaN identical'      ,  $Id->IsEqual(NAN, NAN));
       $this->Check('Identity: INF vs -INF differ' , !$Id->IsEqual(INF, -INF));
       $IE=$Id->Diff(1, 1);
       $this->Check('Identity equal is T_Diff'     , $IE InstanceOf T_Diff && $IE->State===True);
@@ -254,7 +254,7 @@
       $this->Check('Identical returns T_Diff'     , $IId InstanceOf T_Diff);
       $this->Check('Identical state Null'         , $IId->State===Null);
       $this->Check('Identical state True'         , $Id->Identical(1, 1)->State===True);
-      $this->Check('Identity rule by name'        , (T_Compare::Root(['Fields'=>['Id'=>'Identity']]))->IsEqual(['Id'=>1], ['Id'=>1]));
+      $this->Check('Identity rule by name'        ,  (T_Compare::Root(['Fields'=>['Id'=>'Identity']]))->IsEqual(['Id'=>1], ['Id'=> 1 ]));
       $this->Check('Identity rule rejects "1"'    , !(T_Compare::Root(['Fields'=>['Id'=>'Identity']]))->IsEqual(['Id'=>1], ['Id'=>'1']));
     }
   }

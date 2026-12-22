@@ -11,15 +11,15 @@ Class C_Memory Implements \WLib\UnitTest\I_Report
   Function _Add(String $Event, \WLib\UnitTest\T_Report $Result):Void
   {
     $this->Events[]=[
-      'Event'   =>$Event          ,
-      'Type'    =>$Result->Type   ,
-      'Name'    =>$Result->Name   ,
-      'Kind'    =>$Result->Kind   ,
-      'Passed'  =>$Result->Passed ,
-      'Skipped' =>$Result->Skipped,
-      'Message' =>$Result->Message,
-      'Groups'  =>$Result->Groups ,
-      'Tags'    =>$Result->Tags   ,
+      'Event'   =>$Event           ,
+      'Type'    =>$Result->Type    ,
+      'Name'    =>$Result->Name    ,
+      'Kind'    =>$Result->Kind    ,
+      'Passed'  =>$Result->Passed  ,
+      'Skipped' =>$Result->Skipped ,
+      'Message' =>$Result->Message ,
+      'Groups'  =>$Result->Groups  ,
+      'Tags'    =>$Result->Tags    ,
     ];
     $this->Last=$Result;
   }

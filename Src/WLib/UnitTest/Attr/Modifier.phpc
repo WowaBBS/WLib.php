@@ -48,8 +48,8 @@ Class C_Modifier Implements \WLib\UnitTest\I_Modifier
   Protected Function _GroupTag(Array $ClassAttributes, Array $MethodAttributes, String $Class_Name):Array
   {
     Return Array_Values(Array_Unique(Array_Merge(
-      $this->_AttributeNames($ClassAttributes, $Class_Name),
-      $this->_AttributeNames($MethodAttributes, $Class_Name)
+      $this->_AttributeNames($ClassAttributes  ,$Class_Name),
+      $this->_AttributeNames($MethodAttributes ,$Class_Name)
     )));
   }
 
@@ -82,8 +82,8 @@ Class C_Modifier Implements \WLib\UnitTest\I_Modifier
 
     ForEach($Case['Tests'] As $Test)
     {
-      $Name=$Test['Name'];
-      $MethodAttributes=$Test['Attributes'];
+      $Name             =$Test['Name'       ];
+      $MethodAttributes =$Test['Attributes' ];
 
       $Skip=$this->_FirstAttribute($MethodAttributes, A_Skip::class);
       If($Skip)
@@ -95,9 +95,9 @@ Class C_Modifier Implements \WLib\UnitTest\I_Modifier
       $Depends=[];
       ForEach($this->_Attributes($MethodAttributes, A_Depends::class) As $Depend)
         $Depends[]=$Depend->Method;
-      $Test['Depends']=$Depends;
-      $Test['Groups']=$this->_GroupTag($ClassAttributes, $MethodAttributes, A_Group::class);
-      $Test['Tags']  =$this->_GroupTag($ClassAttributes, $MethodAttributes, A_Tag  ::class);
+      $Test['Depends' ]=$Depends;
+      $Test['Groups'  ]=$this->_GroupTag($ClassAttributes, $MethodAttributes, A_Group ::class);
+      $Test['Tags'    ]=$this->_GroupTag($ClassAttributes, $MethodAttributes, A_Tag   ::class);
 
       $Provider=$this->_FirstAttribute($MethodAttributes, A_DataProvider::class);
       If($Provider)
@@ -120,9 +120,9 @@ Class C_Modifier Implements \WLib\UnitTest\I_Modifier
 
         If($ProviderError)
         {
-          $Test['Parameters']=[];
-          $Test['Args']=[];
-          $Test['Invoke']=Static Function(Array $Args) Use ($ProviderError) { Throw $ProviderError; };
+          $Test['Parameters' ]=[];
+          $Test['Args'       ]=[];
+          $Test['Invoke'     ]=Static Function(Array $Args) Use ($ProviderError) { Throw $ProviderError; };
           $Tests[]=$Test;
           Continue;
         }
@@ -151,9 +151,9 @@ Class C_Modifier Implements \WLib\UnitTest\I_Modifier
     $CaseSkip=$this->_FirstAttribute($ClassAttributes, A_Skip::class);
     If($CaseSkip)
       $Case['Skip']=$CaseSkip->GetReason();
-    $Case['Groups']=$this->_AttributeNames($ClassAttributes, A_Group::class);
-    $Case['Tags']  =$this->_AttributeNames($ClassAttributes, A_Tag  ::class);
-    $Case['Tests'] =Array_Values($Result);
+    $Case['Groups' ]=$this->_AttributeNames($ClassAttributes, A_Group::class);
+    $Case['Tags'   ]=$this->_AttributeNames($ClassAttributes, A_Tag  ::class);
+    $Case['Tests'  ]=Array_Values($Result);
     Return $Case;
   }
 }

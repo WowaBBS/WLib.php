@@ -8,18 +8,18 @@ NameSpace WLib\UnitTest\Report;
 
 Class C_Log Implements \WLib\UnitTest\I_Report
 {
-  Var $Logger        =Null;
-  Var $Level         ='Progress';
-  Var $ShowAsserts   =True;
-  Var $ShowExceptions=True;
-  Var $Stack         =[];
+  Var $Logger         =Null;
+  Var $Level          ='Progress';
+  Var $ShowAsserts    =True;
+  Var $ShowExceptions =True;
+  Var $Stack          =[];
 
   Function __Construct($Logger, Array $Args=[])
   {
     $this->Logger          =$Logger;
-    $this->Level           =$Args['Level'         ]?? $this->Level;
-    $this->ShowAsserts     =$Args['ShowAsserts'   ]?? $this->ShowAsserts;
-    $this->ShowExceptions  =$Args['ShowExceptions']?? $this->ShowExceptions;
+    $this->Level           =$Args['Level'          ]?? $this->Level;
+    $this->ShowAsserts     =$Args['ShowAsserts'    ]?? $this->ShowAsserts;
+    $this->ShowExceptions  =$Args['ShowExceptions' ]?? $this->ShowExceptions;
   }
 
   Function _Write(Int $Depth, String $Text):Void
@@ -47,12 +47,12 @@ Class C_Log Implements \WLib\UnitTest\I_Report
       }
     }
     $this->Stack[]=[
-      'Type'       =>$Result->Type,
-      'Name'       =>$Result->Name,
-      'Kind'       =>$Result->Kind,
-      'Depth'      =>$Depth,
-      'HasChildren'=>False,
-      'Printed'    =>False,
+      'Type'        =>$Result->Type,
+      'Name'        =>$Result->Name,
+      'Kind'        =>$Result->Kind,
+      'Depth'       =>$Depth,
+      'HasChildren' =>False,
+      'Printed'     =>False,
     ];
   }
 

@@ -1,10 +1,10 @@
 <?
-  Use WLib\UnitTest\Attr\A_Skip As Skip;
-  Use WLib\UnitTest\Attr\A_ExpectedException As ExpectedException;
-  Use WLib\UnitTest\Attr\A_DataProvider As DataProvider;
-  Use WLib\UnitTest\Attr\A_Group As Group;
-  Use WLib\UnitTest\Attr\A_Tag As Tag;
-  Use WLib\UnitTest\Attr\A_Depends As Depends;
+  Use WLib\UnitTest\Attr\A_Skip              As Skip              ;
+  Use WLib\UnitTest\Attr\A_ExpectedException As ExpectedException ;
+  Use WLib\UnitTest\Attr\A_DataProvider      As DataProvider      ;
+  Use WLib\UnitTest\Attr\A_Group             As Group             ;
+  Use WLib\UnitTest\Attr\A_Tag               As Tag               ; 
+  Use WLib\UnitTest\Attr\A_Depends           As Depends           ;
 
   #[Group('all')]
   #[Tag('fixture')]

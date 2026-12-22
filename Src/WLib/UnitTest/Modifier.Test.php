@@ -104,7 +104,7 @@
       $this->Check('Modifier skipped method'    , $SkippedEvent && $SkippedEvent['Skipped']===True && $SkippedEvent['Message']==='not needed');
       $this->Check('Modifier sets groups/tags'  , $GroupedEvent && $GroupedEvent['Groups']===['fast'] && $GroupedEvent['Tags']===['unit']);
       $this->Check('Modifier dependency skipped', $DependentSkipped && $DependentSkipped['Skipped']===True && $DependentSkipped['Message']==='Dependency failed: Test_Skipped');
-      $this->Check('Modifier reads attributes'   , $AttributeSkipped && $AttributeSkipped['Skipped']===True && $AttributeSkipped['Message']==='attribute');
+      $this->Check('Modifier reads attributes'  , $AttributeSkipped && $AttributeSkipped['Skipped']===True && $AttributeSkipped['Message']==='attribute');
 
       $Ctx->Dispose();
 

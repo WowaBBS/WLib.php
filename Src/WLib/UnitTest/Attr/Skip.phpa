@@ -1,0 +1,18 @@
+<?
+NameSpace WLib\UnitTest\Attr;
+
+#[\Attribute(\Attribute::TARGET_CLASS | \Attribute::TARGET_METHOD)]
+Class A_Skip
+{
+  Var $Reason='';
+
+  Function __Construct(String $Reason='')
+  {
+    $this->Reason=$Reason;
+  }
+
+  Function GetReason():String
+  {
+    Return $this->Reason!==''? $this->Reason:'skipped';
+  }
+}

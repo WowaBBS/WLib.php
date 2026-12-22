@@ -1,0 +1,38 @@
+<?
+NameSpace WLib\UnitTest\Attr;
+
+#[\Attribute(\Attribute::TARGET_METHOD)]
+Class A_ExpectedException
+{
+  Var $Class       ='';
+  Var $Message     =Null;
+  Var $Code        =Null;
+  Var $MessageRegex=False;
+
+  Function __Construct(String $Class, ?String $Message=Null, ?Int $Code=Null, Bool $MessageRegex=False)
+  {
+    $this->Class       =$Class;
+    $this->Message     =$Message;
+    $this->Code        =$Code;
+    $this->MessageRegex=$MessageRegex;
+  }
+
+  Function Match(\Throwable $Exception):Bool
+  {
+    If(!($Exception InstanceOf $this->Class))
+      Return False;
+    If($this->Message!==Null)
+    {
+      If($this->MessageRegex)
+      {
+        If(Preg_Match($this->Message, $Exception->GetMessage())!==1)
+          Return False;
+      }
+      ElseIf($Exception->GetMessage()!==$this->Message)
+        Return False;
+    }
+    If($this->Code!==Null && $Exception->GetCode()!==$this->Code)
+      Return False;
+    Return True;
+  }
+}

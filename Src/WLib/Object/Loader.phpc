@@ -216,6 +216,7 @@
     
     Function Load_Lib       ($Name, Array $Mode=[]) { Return $this->_Load_Lib($Name, $Mode, 'Lib'       ); }
     Function Load_Module    ($Name, Array $Mode=[]) { Return $this->_Load_Lib($Name, $Mode, 'Module'    ); } // TODO: Rename lib
+    Function Load_Attr      ($Name, Array $Mode=[]) { Return $this->_Load_Lib($Name, $Mode, 'Attr'      ); }
     Function Load_Type      ($Name, Array $Mode=[]) { Return $this->_Load_Lib($Name, $Mode, 'Type'      ); } // TODO: Rename struct
     Function Load_Struct    ($Name, Array $Mode=[]) { Return $this->_Load_Lib($Name, $Mode, 'Struct'    ); } // TODO: Rename struct
     Function Load_Class     ($Name, Array $Mode=[]) { Return $this->_Load_Lib($Name ,$Mode ,'Class'     ); }
@@ -228,6 +229,7 @@
     Function Using_Class     ($Name) {}
     Function Using_Interface ($Name) { $this->Load_Interface ($Name); }
     Function Using_Module    ($Name) { $this->Load_Module    ($Name); } // TODO: Rename lib
+    Function Using_Attr      ($Name) { $this->Load_Attr      ($Name); }
     Function Using_Type      ($Name) { $this->Load_Type      ($Name); } // TODO: Rename struct
     Function Using_Struct    ($Name) { $this->Load_Struct    ($Name); } // TODO: Rename struct
     
@@ -238,11 +240,13 @@
     
     Function Begin_Module () {}
     Function Begin_Class  () {}
+    Function Begin_Attr   () {}
     Function Begin_Type   () {}
     Function Begin_Lib    () {}
     
     Function End_Module () {}
     Function End_Class  () {}
+    Function End_Attr   () {}
     Function End_Type   () {}
     Function End_Lib    () {}
 

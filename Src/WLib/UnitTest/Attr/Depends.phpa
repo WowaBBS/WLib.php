@@ -1,0 +1,25 @@
+<?
+NameSpace WLib\UnitTest\Attr;
+
+#[\Attribute(\Attribute::TARGET_METHOD | \Attribute::IS_REPEATABLE)]
+Class A_Depends
+{
+  Var $Method='';
+
+  Function __Construct(String $Method)
+  {
+    $this->Method=$Method;
+  }
+
+  Function GetSkipReason(Array $ByName, Array $Results):?String
+  {
+    If(!IsSet($ByName[$this->Method]))
+      Return 'Unknown dependency: '.$this->Method;
+    If(!IsSet($Results[$this->Method]))
+      Return 'Dependency not finished: '.$this->Method;
+    $Result=$Results[$this->Method];
+    If($Result['Skipped'] || !$Result['Passed'])
+      Return 'Dependency failed: '.$this->Method;
+    Return Null;
+  }
+}

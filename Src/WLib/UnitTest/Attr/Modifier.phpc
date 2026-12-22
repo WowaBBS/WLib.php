@@ -1,0 +1,159 @@
+<?
+NameSpace WLib\UnitTest\Attr;
+  $Loader->Load_Interface('/UnitTest/Modifier');
+  $Loader->Load_Attr('/UnitTest/Attr/Skip');
+  $Loader->Load_Attr('/UnitTest/Attr/ExpectedException');
+  $Loader->Load_Attr('/UnitTest/Attr/DataProvider');
+  $Loader->Load_Attr('/UnitTest/Attr/Group');
+  $Loader->Load_Attr('/UnitTest/Attr/Tag');
+  $Loader->Load_Attr('/UnitTest/Attr/Depends');
+
+  Use \WLib\UnitTest\Attr\A_Skip;
+  Use \WLib\UnitTest\Attr\A_ExpectedException;
+  Use \WLib\UnitTest\Attr\A_DataProvider;
+  Use \WLib\UnitTest\Attr\A_Group;
+  Use \WLib\UnitTest\Attr\A_Tag;
+  Use \WLib\UnitTest\Attr\A_Depends;
+  Use \ReflectionClass;
+  Use \Throwable;
+
+Class C_Modifier Implements \WLib\UnitTest\I_Modifier
+{
+  Protected Function _FirstAttribute(Array $Attributes, String $Class)
+  {
+    ForEach($Attributes As $Attribute)
+      If($Attribute->GetName()===$Class)
+        Return $Attribute->NewInstance();
+    Return Null;
+  }
+
+  Protected Function _Attributes(Array $Attributes, String $Class):Array
+  {
+    $Res=[];
+    ForEach($Attributes As $Attribute)
+      If($Attribute->GetName()===$Class)
+        $Res[]=$Attribute->NewInstance();
+    Return $Res;
+  }
+
+  Protected Function _AttributeNames(Array $Attributes, String $Class):Array
+  {
+    $Res=[];
+    ForEach($Attributes As $Attribute)
+      If($Attribute->GetName()===$Class)
+        $Res[]=$Attribute->NewInstance()->Name;
+    Return $Res;
+  }
+
+  Protected Function _GroupTag(Array $ClassAttributes, Array $MethodAttributes, String $Class_Name):Array
+  {
+    Return Array_Values(Array_Unique(Array_Merge(
+      $this->_AttributeNames($ClassAttributes, $Class_Name),
+      $this->_AttributeNames($MethodAttributes, $Class_Name)
+    )));
+  }
+
+  Protected Function _DatasetArgs(Array $Parameters, Array $Data, Bool &$Found):Array
+  {
+    $Args=[];
+    $Found=True;
+    ForEach($Parameters As $Index=>$Parameter)
+    {
+      $Name=$Parameter['Name'];
+      If(Array_Key_Exists($Name, $Data))
+        $Args[]=$Data[$Name];
+      ElseIf(Array_Key_Exists($Index, $Data))
+        $Args[]=$Data[$Index];
+      Else
+      {
+        $Found=False;
+        $Args[]=Null;
+      }
+    }
+    Return $Args;
+  }
+
+  Function Modifier_Modify($Object, Array $Case):Array
+  {
+    $Class=New ReflectionClass($Object);
+    $ClassAttributes=$Case['Attributes'];
+    $ProviderNames=[];
+    $Tests=[];
+
+    ForEach($Case['Tests'] As $Test)
+    {
+      $Name=$Test['Name'];
+      $MethodAttributes=$Test['Attributes'];
+
+      $Skip=$this->_FirstAttribute($MethodAttributes, A_Skip::class);
+      If($Skip)
+        $Test['Skip']=$Skip->GetReason();
+      $Expected=$this->_FirstAttribute($MethodAttributes, A_ExpectedException::class);
+      If($Expected)
+        $Test['ExpectedException']=Static Fn(Throwable $Exception)=>$Expected->Match($Exception);
+
+      $Depends=[];
+      ForEach($this->_Attributes($MethodAttributes, A_Depends::class) As $Depend)
+        $Depends[]=$Depend->Method;
+      $Test['Depends']=$Depends;
+      $Test['Groups']=$this->_GroupTag($ClassAttributes, $MethodAttributes, A_Group::class);
+      $Test['Tags']  =$this->_GroupTag($ClassAttributes, $MethodAttributes, A_Tag  ::class);
+
+      $Provider=$this->_FirstAttribute($MethodAttributes, A_DataProvider::class);
+      If($Provider)
+      {
+        $ProviderNames[$Provider->Method]=True;
+        $ProviderMethod=$Class->HasMethod($Provider->Method)? $Class->GetMethod($Provider->Method):Null;
+        $ProviderFn=Null;
+        If($ProviderMethod)
+          $ProviderFn=Static Fn()=>$ProviderMethod->IsStatic()? $ProviderMethod->Invoke(Null):$ProviderMethod->Invoke($Object);
+
+        $ProviderError=Null;
+        Try
+        {
+          $Datasets=$Provider->GetData($ProviderFn);
+        }
+        Catch(Throwable $e)
+        {
+          $ProviderError=$e;
+        }
+
+        If($ProviderError)
+        {
+          $Test['Parameters']=[];
+          $Test['Args']=[];
+          $Test['Invoke']=Static Function(Array $Args) Use ($ProviderError) { Throw $ProviderError; };
+          $Tests[]=$Test;
+          Continue;
+        }
+
+        ForEach($Datasets As $DatasetName=>$DataArgs)
+        {
+          $DataSet=$Test;
+          $DataSet['Name']=$Name.'['.$DatasetName.']';
+          $Found=False;
+          $Args=$this->_DatasetArgs($Test['Parameters'], $DataArgs, $Found);
+          If($Found)
+            $DataSet['Args']=$Args;
+          $Tests[]=$DataSet;
+        }
+        Continue;
+      }
+
+      $Tests[]=$Test;
+    }
+
+    $Result=[];
+    ForEach($Tests As $Test)
+      If(!IsSet($ProviderNames[$Test['Name']]))
+        $Result[]=$Test;
+
+    $CaseSkip=$this->_FirstAttribute($ClassAttributes, A_Skip::class);
+    If($CaseSkip)
+      $Case['Skip']=$CaseSkip->GetReason();
+    $Case['Groups']=$this->_AttributeNames($ClassAttributes, A_Group::class);
+    $Case['Tags']  =$this->_AttributeNames($ClassAttributes, A_Tag  ::class);
+    $Case['Tests'] =Array_Values($Result);
+    Return $Case;
+  }
+}

@@ -29,6 +29,7 @@ Class T_LibType
       ['UnitTest'  ,'.Test.php'      ,'.phput' ,'Test_'  ,5 ,$CE ,$CL ,1 ],
       ['Trait'     ,'.Trait.php'     ,'.phpt'  ,'Trait_' ,6 ,$TE ,$TL ,1 ],
       ['Type'      ,'.Type.php'      ,'.phpt'  ,'T_'     ,7 ,$CE ,$CL ,1 ],
+      ['Attr'      ,'.Attr.php'      ,'.phpa'  ,'A_'     ,7 ,$CE ,$CL ,1 ],
       ['Struct'    ,'.Struct.php'    ,'.phpt'  ,'S_'     ,8 ,$CE ,$CL ,1 ], //TODO: Type???
     ]);
   }

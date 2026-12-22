@@ -1,6 +1,7 @@
 <?
   $this->Load_Class('/Object');
   $this->Load_Trait('/UnitTest/Asserts');
+  $this->Load_Class('/UnitTest/Attr/Modifier');
   
   Class C_UnitTest_Case Extends C_Object
   {
@@ -12,6 +13,7 @@
     Function _Init($Args)
     {
       $this->Test_Context=$this->Create_Object('/UnitTest/Context');
+      $this->Test_Context->AddModifier(New \WLib\UnitTest\Attr\C_Modifier());
       Parent::_Init($Args);
     }
 

@@ -1,0 +1,32 @@
+<?
+NameSpace WLib\UnitTest\Attr;
+
+#[\Attribute(\Attribute::TARGET_METHOD)]
+Class A_DataProvider
+{
+  Var $Method='';
+
+  Function __Construct(String $Method)
+  {
+    $this->Method=$Method;
+  }
+
+  Function GetData($Provider):Array
+  {
+    If(!Is_Callable($Provider))
+      Throw New \RuntimeException('Data provider not found: '.$this->Method);
+    $Data=$Provider();
+    If(!Is_Iterable($Data))
+      Throw New \UnexpectedValueException('Data provider must return iterable: '.$this->Method);
+    $Datasets=[];
+    ForEach($Data As $Key=>$Args)
+    {
+      If(!Is_Array($Args))
+        $Args=[$Args];
+      $Datasets[Is_String($Key)? $Key:(String)$Key]=$Args;
+    }
+    If(!$Datasets)
+      Throw New \UnexpectedValueException('Data provider returned no data: '.$this->Method);
+    Return $Datasets;
+  }
+}

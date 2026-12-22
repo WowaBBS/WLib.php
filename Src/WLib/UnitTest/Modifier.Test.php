@@ -3,6 +3,8 @@
   $this->Load_Class('/UnitTest/Report/Memory');
   $this->Load_Interface('/UnitTest/Modifier');
 
+  Use \WLib\UnitTest\Plan\T_Case;
+
   #[\Attribute(\Attribute::TARGET_METHOD)]
   Class C_Test_Modifier_Marker
   {
@@ -42,33 +44,33 @@
 
       $Ctx->AddModifier(New Class Implements \WLib\UnitTest\I_Modifier
       {
-        Function Modifier_Modify($Object, Array $Case):Array
+        Function Modifier_Modify($Object, T_Case $Case):T_Case
         {
           $Res=[];
-          ForEach($Case['Tests'] As $Test)
-            If($Test['Name']!=='Test_B')
+          ForEach($Case->Tests As $Test)
+            If($Test->Name!=='Test_B')
             {
-              If($Test['Name']==='Test_WithArgs')
-                $Test['Args']=['X'];
-              If($Test['Name']==='Test_ThrowsRuntimeException')
-                $Test['ExpectedException']=Static Fn(\Throwable $Exception)=>$Exception InstanceOf \RuntimeException;
-              If($Test['Name']==='Test_Skipped')
-                $Test['Skip']='not needed';
-              If($Test['Name']==='Test_A')
+              If($Test->Name==='Test_WithArgs')
+                $Test->Args=['X'];
+              If($Test->Name==='Test_ThrowsRuntimeException')
+                $Test->ExpectedException=Static Fn(\Throwable $Exception)=>$Exception InstanceOf \RuntimeException;
+              If($Test->Name==='Test_Skipped')
+                $Test->Skip='not needed';
+              If($Test->Name==='Test_A')
               {
-                $Test['Groups']=['fast'];
-                $Test['Tags']=['unit'];
+                $Test->Groups=['fast'];
+                $Test->Tags=['unit'];
               }
-              If($Test['Name']==='Test_DependsOnPass')
-                $Test['Depends']=['Test_A'];
-              If($Test['Name']==='Test_DependsOnSkipped')
-                $Test['Depends']=['Test_Skipped'];
-              ForEach($Test['Attributes'] As $Attribute)
+              If($Test->Name==='Test_DependsOnPass')
+                $Test->Depends=['Test_A'];
+              If($Test->Name==='Test_DependsOnSkipped')
+                $Test->Depends=['Test_Skipped'];
+              ForEach($Test->Attributes As $Attribute)
                 If($Attribute->GetName()===C_Test_Modifier_Marker::class)
-                  $Test['Skip']='attribute';
+                  $Test->Skip='attribute';
               $Res[]=$Test;
             }
-          $Case['Tests']=$Res;
+          $Case->Tests=$Res;
           Return $Case;
         }
       });
@@ -119,9 +121,9 @@
       $SkipCtx->SetReport($SkipReporter);
       $SkipCtx->AddModifier(New Class Implements \WLib\UnitTest\I_Modifier
       {
-        Function Modifier_Modify($Object, Array $Case):Array
+        Function Modifier_Modify($Object, T_Case $Case):T_Case
         {
-          $Case['Skip']='class skipped';
+          $Case->Skip='class skipped';
           Return $Case;
         }
       });

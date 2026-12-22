@@ -1,6 +1,8 @@
 <?
   $this->Load_Class     ('/Object');
   $this->Load_Class     ('/UnitTest/Assert');
+  $this->Load_Type      ('/UnitTest/Plan/Case');
+  $this->Load_Type      ('/UnitTest/Plan/Test');
   $this->Load_Interface ('/UnitTest/Report');
   $this->Load_Interface ('/UnitTest/Modifier');
   $this->Load_Trait     ('/UnitTest/Asserts');
@@ -8,6 +10,8 @@
   $this->Load_Class     ('/UnitTest/Report/List');
 
   Use \WLib\UnitTest\T_Report As TReport;
+  Use \WLib\UnitTest\Plan\T_Case;
+  Use \WLib\UnitTest\Plan\T_Test;
   Use \WLib\UnitTest\I_Report;
   Use \WLib\UnitTest\I_Modifier;
 
@@ -152,7 +156,7 @@
       Return $Args;
     }
 
-    Protected Function _BuildCase($Object):Array
+    Protected Function _BuildCase($Object):T_Case
     {
       $Class=New ReflectionClass($Object);
       $Tests=[];
@@ -164,22 +168,22 @@
             'Name'=>$Parameter->GetName(),
             'Type'=>(String)$Parameter->GetType(),
           ];
-        $Tests[]=[
+        $Tests[]=New T_Test([
           'Name'       =>$Method->GetShortName(),
           'Parameters' =>$Parameters,
           'Invoke'     =>Static Fn(Array $Args)=>$Method->InvokeArgs($Object, $Args),
           'Depends'    =>[],
           'Attributes' =>$Method->GetAttributes(),
-        ];
+        ]);
       }
-      Return [
+      Return New T_Case([
         'Name'       =>$Class->GetName(),
         'Groups'     =>[],
         'Tags'       =>[],
         'Skip'       =>False,
         'Attributes' =>$Class->GetAttributes(),
         'Tests'      =>$Tests,
-      ];
+      ]);
     }
 
     Protected Function _Visit(String $Name, Array $ByName, Array &$Order, Array &$Visited):Void
@@ -189,7 +193,7 @@
       $Visited[$Name]=True;
       If(IsSet($ByName[$Name]))
       {
-        ForEach($ByName[$Name]['Depends'] As $Depend)
+        ForEach($ByName[$Name]->Depends As $Depend)
           If(IsSet($ByName[$Depend]))
             $this->_Visit($Depend, $ByName, $Order, $Visited);
         $Order[]=$Name;
@@ -204,20 +208,20 @@
       $this->_RunCase($Case);
     }
 
-    Protected Function _RunCase(Array $Case):Void
+    Protected Function _RunCase(T_Case $Case):Void
     {
-        $CaseName   =$Case['Name'   ];
-        $CaseGroups =$Case['Groups' ];
-        $CaseTags   =$Case['Tags'   ];
-        $CaseSkip   =$Case['Skip'   ];
+        $CaseName   =$Case->Name   ;
+        $CaseGroups =$Case->Groups ;
+        $CaseTags   =$Case->Tags   ;
+        $CaseSkip   =$Case->Skip   ;
         $this->Report_Begin(New TReport([
           'Type'=>'Case', 'Name'=>$CaseName, 'Groups'=>$CaseGroups, 'Tags'=>$CaseTags,
         ]));
         $CasePassed=True;
 
         $ByName=[];
-        ForEach($Case['Tests'] As $Test)
-          $ByName[$Test['Name']]=$Test;
+        ForEach($Case->Tests As $Test)
+          $ByName[$Test->Name]=$Test;
 
         $Order=[]; $Visited=[];
         ForEach(Array_Keys($ByName) As $Name)
@@ -229,10 +233,10 @@
           $Test=$ByName[$Name];
           $Method_Name=$Name;
 
-          $Skip    =Array_Key_Exists('Skip'    ,$Test)? $Test['Skip'    ]:False;
-          $Groups  =Array_Key_Exists('Groups'  ,$Test)? $Test['Groups'  ]:[];
-          $Tags    =Array_Key_Exists('Tags'    ,$Test)? $Test['Tags'    ]:[];
-          $Depends =Array_Key_Exists('Depends' ,$Test)? $Test['Depends' ]:[];
+          $Skip    =$Test->Skip    ;
+          $Groups  =$Test->Groups  ;
+          $Tags    =$Test->Tags    ;
+          $Depends =$Test->Depends ;
 
           If(!$Skip)
             $Skip=$CaseSkip;
@@ -275,10 +279,10 @@
             'Type'=>'Method', 'Name'=>$Method_Name, 'Groups'=>$Groups, 'Tags'=>$Tags,
           ]));
 
-          If(Array_Key_Exists('Args', $Test))
-            $Args=$Test['Args'];
+          If($Test->Args!==Null)
+            $Args=$Test->Args;
           Else
-            $Args=$this->_GetMethodArgs($Test['Parameters']);
+            $Args=$this->_GetMethodArgs($Test->Parameters);
           If($Args===False)
           {
             $ExceptionResult=New TReport([
@@ -295,8 +299,8 @@
             Continue;
           }
 
-          $ExpectedException=Array_Key_Exists('ExpectedException', $Test)? $Test['ExpectedException']:Null;
-          $Ok=$this->_InvokeMethod($Test['Invoke'], $Args, $ExpectedException);
+          $ExpectedException=$Test->ExpectedException;
+          $Ok=$this->_InvokeMethod($Test->Invoke, $Args, $ExpectedException);
 
           $this->Report_End(New TReport([
             'Type'=>'Method', 'Name'=>$Method_Name, 'Passed'=>$Ok, 'Groups'=>$Groups, 'Tags'=>$Tags,

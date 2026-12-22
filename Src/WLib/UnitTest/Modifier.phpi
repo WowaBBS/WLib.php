@@ -1,7 +1,10 @@
 <?
 NameSpace WLib\UnitTest;
+  $Loader->Load_Type('/UnitTest/Plan/Case');
+
+  Use \WLib\UnitTest\Plan\T_Case;
 
 Interface I_Modifier
 {
-  Function Modifier_Modify($Object, Array $Case):Array;
+  Function Modifier_Modify($Object, T_Case $Case):T_Case;
 }

@@ -14,6 +14,7 @@ NameSpace WLib\UnitTest\Attr;
   Use \WLib\UnitTest\Attr\A_Group;
   Use \WLib\UnitTest\Attr\A_Tag;
   Use \WLib\UnitTest\Attr\A_Depends;
+  Use \WLib\UnitTest\Plan\T_Case;
   Use \ReflectionClass;
   Use \Throwable;
 
@@ -73,31 +74,31 @@ Class C_Modifier Implements \WLib\UnitTest\I_Modifier
     Return $Args;
   }
 
-  Function Modifier_Modify($Object, Array $Case):Array
+  Function Modifier_Modify($Object, T_Case $Case):T_Case
   {
     $Class=New ReflectionClass($Object);
-    $ClassAttributes=$Case['Attributes'];
+    $ClassAttributes=$Case->Attributes;
     $ProviderNames=[];
     $Tests=[];
 
-    ForEach($Case['Tests'] As $Test)
+    ForEach($Case->Tests As $Test)
     {
-      $Name             =$Test['Name'       ];
-      $MethodAttributes =$Test['Attributes' ];
+      $Name             =$Test->Name;
+      $MethodAttributes =$Test->Attributes;
 
       $Skip=$this->_FirstAttribute($MethodAttributes, A_Skip::class);
       If($Skip)
-        $Test['Skip']=$Skip->GetReason();
+        $Test->Skip=$Skip->GetReason();
       $Expected=$this->_FirstAttribute($MethodAttributes, A_ExpectedException::class);
       If($Expected)
-        $Test['ExpectedException']=Static Fn(Throwable $Exception)=>$Expected->Match($Exception);
+        $Test->ExpectedException=Static Fn(Throwable $Exception)=>$Expected->Match($Exception);
 
       $Depends=[];
       ForEach($this->_Attributes($MethodAttributes, A_Depends::class) As $Depend)
         $Depends[]=$Depend->Method;
-      $Test['Depends' ]=$Depends;
-      $Test['Groups'  ]=$this->_GroupTag($ClassAttributes, $MethodAttributes, A_Group ::class);
-      $Test['Tags'    ]=$this->_GroupTag($ClassAttributes, $MethodAttributes, A_Tag   ::class);
+      $Test->Depends =$Depends;
+      $Test->Groups  =$this->_GroupTag($ClassAttributes, $MethodAttributes, A_Group ::class);
+      $Test->Tags    =$this->_GroupTag($ClassAttributes, $MethodAttributes, A_Tag   ::class);
 
       $Provider=$this->_FirstAttribute($MethodAttributes, A_DataProvider::class);
       If($Provider)
@@ -120,21 +121,22 @@ Class C_Modifier Implements \WLib\UnitTest\I_Modifier
 
         If($ProviderError)
         {
-          $Test['Parameters' ]=[];
-          $Test['Args'       ]=[];
-          $Test['Invoke'     ]=Static Function(Array $Args) Use ($ProviderError) { Throw $ProviderError; };
+          $Test->Parameters =[];
+          $Test->Args       =[];
+          $Test->Invoke     =Static Function(Array $Args) Use ($ProviderError) { Throw $ProviderError; };
+
           $Tests[]=$Test;
           Continue;
         }
 
         ForEach($Datasets As $DatasetName=>$DataArgs)
         {
-          $DataSet=$Test;
-          $DataSet['Name']=$Name.'['.$DatasetName.']';
+          $DataSet=Clone $Test;
+          $DataSet->Name=$Name.'['.$DatasetName.']';
           $Found=False;
-          $Args=$this->_DatasetArgs($Test['Parameters'], $DataArgs, $Found);
+          $Args=$this->_DatasetArgs($Test->Parameters, $DataArgs, $Found);
           If($Found)
-            $DataSet['Args']=$Args;
+            $DataSet->Args=$Args;
           $Tests[]=$DataSet;
         }
         Continue;
@@ -145,15 +147,15 @@ Class C_Modifier Implements \WLib\UnitTest\I_Modifier
 
     $Result=[];
     ForEach($Tests As $Test)
-      If(!IsSet($ProviderNames[$Test['Name']]))
+      If(!IsSet($ProviderNames[$Test->Name]))
         $Result[]=$Test;
 
     $CaseSkip=$this->_FirstAttribute($ClassAttributes, A_Skip::class);
     If($CaseSkip)
-      $Case['Skip']=$CaseSkip->GetReason();
-    $Case['Groups' ]=$this->_AttributeNames($ClassAttributes, A_Group::class);
-    $Case['Tags'   ]=$this->_AttributeNames($ClassAttributes, A_Tag  ::class);
-    $Case['Tests'  ]=Array_Values($Result);
+      $Case->Skip =$CaseSkip->GetReason();
+    $Case->Groups =$this->_AttributeNames($ClassAttributes, A_Group::class);
+    $Case->Tags   =$this->_AttributeNames($ClassAttributes, A_Tag  ::class);
+    $Case->Tests  =Array_Values($Result);
     Return $Case;
   }
 }

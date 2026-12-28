@@ -10,9 +10,11 @@ Class T_Test
   Var $Attributes       =[];
   Var $Args             =Null;
   Var $ExpectedException=Null;
-  Var $Skip             =False;
-  Var $Groups           =[];
-  Var $Tags             =[];
+    Var $Skip             =False;
+    Var $Groups           =[];
+    Var $Tags             =[];
+    Var $GroupPath        =[];
+    Var $Display          ='';
 
   Function __Construct(Array $Args=[])
   {
@@ -26,6 +28,8 @@ Class T_Test
     $this->Skip             =$Args['Skip'             ]?? False;
     $this->Groups           =$Args['Groups'           ]?? [];
     $this->Tags             =$Args['Tags'             ]?? [];
+    $this->GroupPath        =$Args['GroupPath'        ]?? [];
+    $this->Display          =$Args['Display'          ]?? '';
   }
 
   Function ResolveArgs(Array $ValueByType, Array $ValueByName)

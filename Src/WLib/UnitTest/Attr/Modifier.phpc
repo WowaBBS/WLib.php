@@ -94,42 +94,70 @@ Class C_Modifier Implements \WLib\UnitTest\I_Modifier
       $Test->Groups  =$this->_GroupTag($ClassAttributes, $MethodAttributes, A_Group ::class);
       $Test->Tags    =$this->_GroupTag($ClassAttributes, $MethodAttributes, A_Tag   ::class);
 
-      $Provider=$this->_FirstAttribute($MethodAttributes, A_DataProvider::class);
-      If($Provider)
+      $Providers=Array_Merge(
+        $this->_Attributes($ClassAttributes, A_DataProvider::class),
+        $this->_Attributes($MethodAttributes, A_DataProvider::class)
+      );
+      If($Providers)
       {
-        $ProviderNames[$Provider->Method]=True;
-        $ProviderMethod=$Class->HasMethod($Provider->Method)? $Class->GetMethod($Provider->Method):Null;
-        $ProviderFn=Null;
-        If($ProviderMethod)
-          $ProviderFn=Static Fn()=>$ProviderMethod->IsStatic()? $ProviderMethod->Invoke(Null):$ProviderMethod->Invoke($Object);
-
+        $DatasetsList=[];
         $ProviderError=Null;
-        Try
+        ForEach($Providers As $Provider)
         {
-          $Datasets=$Provider->GetData($ProviderFn);
-        }
-        Catch(Throwable $e)
-        {
-          $ProviderError=$e;
+          $ProviderNames[$Provider->Method]=True;
+          $ProviderMethod=$Class->HasMethod($Provider->Method)? $Class->GetMethod($Provider->Method):Null;
+          $ProviderFn=Null;
+          If($ProviderMethod)
+            $ProviderFn=Static Fn()=>$ProviderMethod->IsStatic()? $ProviderMethod->Invoke(Null):$ProviderMethod->Invoke($Object);
+
+          Try
+          {
+            $DatasetsList[]=$Provider->GetData($ProviderFn);
+          }
+          Catch(Throwable $e)
+          {
+            $ProviderError=$e;
+            Break;
+          }
         }
 
         If($ProviderError)
         {
-          $Test->Parameters =[];
-          $Test->Args       =[];
           $Message=$ProviderError->GetMessage();
           $Code   =(Int)$ProviderError->GetCode();
-          $Test->Invoke     =Static Function(Array $Args) Use ($Message, $Code) { Throw New \RuntimeException($Message, $Code); };
+
+          $Test->Parameters=[];
+          $Test->Args      =[];
+          $Test->Invoke    =Static Function(Array $Args) Use ($Message, $Code) { Throw New \RuntimeException($Message, $Code); };
 
           $Tests[]=$Test;
           Continue;
         }
 
-        ForEach($Datasets As $DatasetName=>$DataArgs)
+        $Rows=[['Path'=>[], 'Args'=>[]]];
+        ForEach($DatasetsList As $Datasets)
+        {
+          $Next=[];
+          ForEach($Rows As $Row)
+            ForEach($Datasets As $DatasetName=>$DataArgs)
+              $Next[]=[
+                'Path'=>Array_Merge($Row['Path'], [(String)$DatasetName]),
+                'Args'=>Array_Merge($Row['Args'], $DataArgs),
+              ];
+          $Rows=$Next;
+        }
+        $Multi=Count($Providers)>1;
+        ForEach($Rows As $Row)
         {
           $DataSet=Clone $Test;
-          $DataSet->Name=$Name.'['.$DatasetName.']';
-          $DataSet->Args=$this->_DatasetArgs($Test->Parameters, $DataArgs);
+          $Path=$Row['Path'];
+          If($Multi)
+          {
+            $DataSet->GroupPath=Array_Merge([$Name], Array_Slice($Path, 0, -1));
+            $DataSet->Display=$Path[Count($Path)-1];
+          }
+          $DataSet->Name=$Name.'['.Implode('][', $Path).']';
+          $DataSet->Args=$this->_DatasetArgs($Test->Parameters, $Row['Args']);
           $Tests[]=$DataSet;
         }
         Continue;

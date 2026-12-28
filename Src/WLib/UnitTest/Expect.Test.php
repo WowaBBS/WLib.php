@@ -4,6 +4,7 @@
   $this->Load_Type('/UnitTest/Compare/Root'     );
   $this->Load_Type('/UnitTest/Compare/Number'   );
   $this->Load_Type('/UnitTest/Compare/Any'      );
+  $this->Load_Class('/UnitTest/Report/Log');
   $this->Load_Class('/UnitTest/Expect/Factory'  );
   $this->Load_Type('/UnitTest/Expect/Test/Always');
 
@@ -111,12 +112,12 @@
       $D=$C->Diff(T_Expect::Between(1, 5), 6);
 
       $this->Check('Between reason is array'       , Is_Array($D->Reason));
-      $this->Check('Between reason logger format'  , Str_Contains($C->Format($D), 'not between 1 and 5'));
+      $this->Check('Between reason logger format'  , Str_Contains(\WLib\UnitTest\Report\C_Log::FormatDiff($D), 'not between 1 and 5'));
 
       $D=$C->Diff(T_Expect::Equals(4), 5);
 
       $this->Check('Equals reason is array'        , Is_Array($D->Reason));
-      $this->Check('Equals reason logger format'   , Str_Contains($C->Format($D), 'not equal to 4'));
+      $this->Check('Equals reason logger format'   , Str_Contains(\WLib\UnitTest\Report\C_Log::FormatDiff($D), 'not equal to 4'));
       $this->Check('Greater string'                , $C->IsEqual(T_Expect::Greater('a'), 'b'));
       $this->Check('Less string'                   , $C->IsEqual(T_Expect::Less('c'), 'a'));
       $this->Check('GreaterOrEqual string'         , $C->IsEqual(T_Expect::GreaterOrEqual('b'), 'b'));
@@ -141,7 +142,7 @@
       $D=$C->Diff($Even, 3);
       $this->Check('Failure is T_Diff'             , $D InstanceOf T_Diff && !$D->IsEqual());
       $this->Check('Diff Expected is matcher'      , $D->Expected InstanceOf T_Expect);
-      $this->Check('Format uses Describe'          , Str_Contains($C->Format($C->Diff(T_Expect::Contains('x'), 'abc')), 'contains'));
+      $this->Check('Format uses Describe'          , Str_Contains(\WLib\UnitTest\Report\C_Log::FormatDiff($C->Diff(T_Expect::Contains('x'), 'abc')), 'contains'));
       $this->Check('Success is T_Diff'             , $C->Diff($Even, 4) InstanceOf T_Diff);
 
       $this->Check('Regex invalid pattern'         , $this->Throws(Fn()=>T_Expect::Regex('/(/')));

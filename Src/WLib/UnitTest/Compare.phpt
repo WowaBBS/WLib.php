@@ -66,8 +66,6 @@ Class T_Compare
     Return $Cmp;
   }
 
-  Function Format(Compare\T_Diff $Diff):String { Return $Diff->ToString(); }
-
   //****************************************************************
   // Static factories
 

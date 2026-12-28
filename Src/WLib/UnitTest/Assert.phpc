@@ -90,7 +90,7 @@ Class C_Assert Extends \C_Object
     $Diff=$Cmp->Diff($Expected, $Actual);
     If($Diff->IsEqual())
       Return $this->_Passed($Kind, $Message, $Expected, $Actual, $Diff);
-    Return $this->_Fail($Message, $Cmp->Format($Diff), $Diff->Level, $Kind, $Expected, $Actual, $Diff);
+    Return $this->_Fail($Message, '', $Diff->Level, $Kind, $Expected, $Actual, $Diff);
   }
 
   Function _NotEquals($Expected, $Actual, $Message='', Array|T_Compare|Null $Comparer=Null, String $Kind='NotEquals'):Bool
@@ -134,6 +134,31 @@ Class C_Assert Extends \C_Object
     Return $this->_Equals($Expected, $Actual, $Message, $Cmp, 'EqualsWithDelta');
   }
 
+  Function Throws(Callable $CallBack, String $Class=\Throwable::class,
+    ?String $ExceptionMessage=Null, ?Int $ExceptionCode=Null, String $Message=''):Bool
+  {
+    Try
+    {
+      $CallBack();
+    }
+    Catch(\Throwable $Exception)
+    {
+      $ActualClass=Get_Class($Exception);
+      If(!($Exception InstanceOf $Class))
+        Return $this->_Fail($Message, '', 'Error', 'Throws', $Class, $ActualClass,
+          Compare\T_Diff::Make('', $Class, $ActualClass, 'exception class differs'));
+      If($ExceptionMessage!==Null && $Exception->GetMessage()!==$ExceptionMessage)
+        Return $this->_Fail($Message, '', 'Error', 'Throws', $ExceptionMessage, $Exception->GetMessage(),
+          Compare\T_Diff::Make('', $ExceptionMessage, $Exception->GetMessage(), 'exception message differs'));
+      If($ExceptionCode!==Null && $Exception->GetCode()!==$ExceptionCode)
+        Return $this->_Fail($Message, '', 'Error', 'Throws', $ExceptionCode, $Exception->GetCode(),
+          Compare\T_Diff::Make('', $ExceptionCode, $Exception->GetCode(), 'exception code differs'));
+      Return $this->_Passed('Throws', $Message, $Class, $ActualClass);
+    }
+    Return $this->_Fail($Message, '', 'Error', 'Throws', $Class, Null,
+      Compare\T_Diff::Make('', $Class, Null, 'exception was not thrown'));
+  }
+
   //****************************************************************
   // Strict comparison (kept from the trait for compatibility)
 
@@ -152,6 +177,12 @@ Class C_Assert Extends \C_Object
       $this->_Report($Kind, False, $Message, $Expected, $Actual, $Diff);
     Else
     {
+      If($Diff InstanceOf \WLib\UnitTest\Compare\T_Diff)
+      {
+        $Loader=\WLib\Object\C_Loader::Get();
+        $Loader->Load_Class('/UnitTest/Report/Log');
+        $Text=\WLib\UnitTest\Report\C_Log::FormatDiff($Diff);
+      }
       $Line='['.$Kind.'] failed'.($Message!==''? ': '.$Message:'');
       $Item=$this->Log($Level, $Line);
       If($Text!=='')

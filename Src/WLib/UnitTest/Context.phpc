@@ -112,10 +112,29 @@
         $Order=$Case->Order();
 
         $Results=[];
+        $GroupNames=[]; $GroupPassed=[];
         ForEach($Order As $Name)
         {
           $Test=$ByName[$Name];
           $Method_Name=$Name;
+          $Method_Title=$Test->Display!==''? $Test->Display:$Method_Name;
+
+          $Path=$Test->GroupPath;
+          $Common=0;
+          While($Common<Count($Path) && $Common<Count($GroupNames) && $GroupNames[$Common]===$Path[$Common])
+            $Common++;
+          While(Count($GroupNames)>$Common)
+          {
+            $GroupName=Array_Pop($GroupNames);
+            $GroupResult=Array_Pop($GroupPassed);
+            $this->Report_End(New TReport(['Type'=>'Group', 'Name'=>$GroupName, 'Passed'=>$GroupResult]));
+          }
+          For($i=$Common;$i<Count($Path);$i++)
+          {
+            $this->Report_Begin(New TReport(['Type'=>'Group', 'Name'=>$Path[$i]]));
+            $GroupNames[]=$Path[$i];
+            $GroupPassed[]=True;
+          }
 
           $Groups  =$Test->Groups  ;
           $Tags    =$Test->Tags    ;
@@ -124,10 +143,10 @@
           If($Skip!==Null)
           {
             $this->Report_Begin(New TReport([
-              'Type'=>'Method', 'Name'=>$Method_Name, 'Groups'=>$Groups, 'Tags'=>$Tags,
+              'Type'=>'Method', 'Name'=>$Method_Title, 'Groups'=>$Groups, 'Tags'=>$Tags,
             ]));
             $this->Report_End(New TReport([
-              'Type'=>'Method', 'Name'=>$Method_Name, 'Passed'=>True, 'Skipped'=>True,
+              'Type'=>'Method', 'Name'=>$Method_Title, 'Passed'=>True, 'Skipped'=>True,
               'Message'=>$Skip, 'Groups'=>$Groups, 'Tags'=>$Tags,
             ]));
             $Results[$Method_Name]=['Passed'=>True, 'Skipped'=>True];
@@ -135,7 +154,7 @@
           }
 
           $this->Report_Begin(New TReport([
-            'Type'=>'Method', 'Name'=>$Method_Name, 'Groups'=>$Groups, 'Tags'=>$Tags,
+            'Type'=>'Method', 'Name'=>$Method_Title, 'Groups'=>$Groups, 'Tags'=>$Tags,
           ]));
 
           $Args=$Test->ResolveArgs($this->Argumets_ValueByType, $this->Argumets_ValueByName);
@@ -144,25 +163,38 @@
             $ExceptionResult=New TReport([
               'Type'   =>'Exception',
               'Name'   =>'Missing argument',
-              'Message'=>'Not found value for '.$Method_Name,
+              'Message'=>'Not found value for '.$Method_Title,
             ]);
             $this->Report_Begin($ExceptionResult);
             $ExceptionResult->Passed=False;
             $this->Report_End($ExceptionResult);
-            $this->Report_End(New TReport(['Type'=>'Method', 'Name'=>$Method_Name, 'Passed'=>False]));
+            $this->Report_End(New TReport(['Type'=>'Method', 'Name'=>$Method_Title, 'Passed'=>False]));
             $CasePassed=False;
             $Results[$Method_Name]=['Passed'=>False, 'Skipped'=>False];
+            For($i=0;$i<Count($GroupPassed);$i++)
+              $GroupPassed[$i]=False;
             Continue;
           }
 
           $Ok=$this->_InvokeMethod($Test, $Args);
 
           $this->Report_End(New TReport([
-            'Type'=>'Method', 'Name'=>$Method_Name, 'Passed'=>$Ok, 'Groups'=>$Groups, 'Tags'=>$Tags,
+            'Type'=>'Method', 'Name'=>$Method_Title, 'Passed'=>$Ok, 'Groups'=>$Groups, 'Tags'=>$Tags,
           ]));
           If(!$Ok)
+          {
             $CasePassed=False;
+            For($i=0;$i<Count($GroupPassed);$i++)
+              $GroupPassed[$i]=False;
+          }
           $Results[$Method_Name]=['Passed'=>$Ok, 'Skipped'=>False];
+        }
+
+        While($GroupNames)
+        {
+          $GroupName=Array_Pop($GroupNames);
+          $GroupResult=Array_Pop($GroupPassed);
+          $this->Report_End(New TReport(['Type'=>'Group', 'Name'=>$GroupName, 'Passed'=>$GroupResult]));
         }
 
         $this->Report_End(New TReport([

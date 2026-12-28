@@ -128,6 +128,9 @@
       Assert::Comparer(['Delta'=>1e-9]);
       $this->CheckVal('static comparer applied'      , Assert::Equals(0.1+0.2, 0.3)===False);
       Assert::Comparer(T_Compare::Root());
+      $this->CheckVal('static Throws passes'         , Assert::Throws(Fn()=>Throw New \RuntimeException('x'), \RuntimeException::class)===False);
+      $Ctx->SetFailed(False);
+      $this->CheckVal('static Throws fails'          , $this->Quiet(Fn()=>Assert::Throws(Fn()=>Null))===True && $Ctx->IsFailed);
 
       Assert::SetContext($Old);
       $Case->Dispose();
@@ -153,8 +156,30 @@
       $this->CheckVal('AssertNotSame(1,"1") passes'  , $Case->AssertNotSame(1, '1')===False);
       $Ctx->SetFailed(False);
       $this->CheckVal('AssertEqualsWithDelta'        , $Case->AssertEqualsWithDelta(0.1+0.2, 0.3, 1e-9)===False);
+      $this->CheckVal('AssertThrows passes'          , $Case->AssertThrows(Fn()=>Throw New \RuntimeException('x'), \RuntimeException::class)===False);
 
       C_Assert::Get()->SetContext($Old);
+      $Case->Dispose();
+    }
+
+    Function TestThrows()
+    {
+      $Case=$this->Create_Object('/UnitTest/Case');
+      $Ctx =$Case->Test_GetContext();
+      $A   =$this->Create_Object('/UnitTest/Assert', ['Context'=>$Ctx]);
+
+      $Ctx->SetFailed(False);
+      $this->CheckVal('Throws default Throwable'      , $A->Throws(Fn()=>Throw New \Exception('x'))===False && !$Ctx->IsFailed);
+      $this->CheckVal('Throws class message code'     , $A->Throws(Fn()=>Throw New \RuntimeException('boom', 7), \RuntimeException::class, 'boom', 7)===False);
+      $this->CheckVal('Throws no exception fails'     , $this->Quiet(Fn()=>$A->Throws(Fn()=>Null, \RuntimeException::class))===True && $Ctx->IsFailed);
+      $Ctx->SetFailed(False);
+      $this->CheckVal('Throws wrong class fails'      , $this->Quiet(Fn()=>$A->Throws(Fn()=>Throw New \LogicException('x'), \RuntimeException::class))===True && $Ctx->IsFailed);
+      $Ctx->SetFailed(False);
+      $this->CheckVal('Throws wrong message fails'    , $this->Quiet(Fn()=>$A->Throws(Fn()=>Throw New \RuntimeException('boom', 7), \RuntimeException::class, 'other'))===True && $Ctx->IsFailed);
+      $Ctx->SetFailed(False);
+      $this->CheckVal('Throws wrong code fails'       , $this->Quiet(Fn()=>$A->Throws(Fn()=>Throw New \RuntimeException('boom', 7), \RuntimeException::class, 'boom', 8))===True && $Ctx->IsFailed);
+
+      $A->Dispose();
       $Case->Dispose();
     }
   }

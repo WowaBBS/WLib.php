@@ -11,6 +11,7 @@
   $this->Load_Type('/UnitTest/Compare/Cast'     );
   $this->Load_Type('/UnitTest/Compare/Identity' );
   $this->Load_Type('/UnitTest/Compare/Weak'     );
+  $this->Load_Class('/UnitTest/Report/Log');
 
   Use WLib\UnitTest\T_Compare          ;
   Use WLib\UnitTest\Compare\T_Number   ;
@@ -68,8 +69,8 @@
 
       $D3=$C->Diff(['a'=>1], ['a'=>1, 'b'=>2]);
 
-      $this->Check('missing key reported'         , Str_Contains($C->Format($D3), 'different keys'));
-      $this->Check('missing key names'            , Str_Contains($C->Format($D3), '+b'));
+      $this->Check('missing key reported'         , Str_Contains(\WLib\UnitTest\Report\C_Log::FormatDiff($D3), 'different keys'));
+      $this->Check('missing key names'            , Str_Contains(\WLib\UnitTest\Report\C_Log::FormatDiff($D3), '+b'));
 
       $O1=(Object)['a'=>1, 'b'=>2];
       $O2=(Object)['a'=>1, 'b'=>2];
@@ -99,7 +100,7 @@
       $this->Check('path rule cast'               ,  $F->IsEqual(['Items'=>[['Qty'=>'3'], ['Qty'=>4]]], ['Items'=>[['Qty'=>3], ['Qty'=>'4']]]));
       $this->Check('field custom ok'              ,  $F->IsEqual(['Id'=>'x'], ['Id'=>'x']));
       $this->Check('field custom reason'          , !$F->IsEqual(['Id'=>'x'], ['Id'=>'y']));
-      $this->Check('custom reason in text'        , Str_Contains($F->Format($F->Diff(['Id'=>'x'], ['Id'=>'y'])), 'ids differ'));
+      $this->Check('custom reason in text'        , Str_Contains(\WLib\UnitTest\Report\C_Log::FormatDiff($F->Diff(['Id'=>'x'], ['Id'=>'y'])), 'ids differ'));
       $this->Check('skip field'                   ,  $F->IsEqual(['Debug'=>1], ['Debug'=>2]));
 
       $F2=$F->With(['Delta'=>0.5]);
@@ -188,7 +189,7 @@
       $Num=T_Compare::Number(['Delta'=>0.1]);
       $this->Check('child number standalone'      ,  $Num->IsEqual(1.0, 1.05));
       $this->Check('child number standalone diff' , !$Num->IsEqual(1.0, 1.2 ));
-      $this->Check('child format'                 , Str_Contains($Num->Format($Num->Diff(1.0, 1.2)), 'delta'));
+      $this->Check('child format'                 , Str_Contains(\WLib\UnitTest\Report\C_Log::FormatDiff($Num->Diff(1.0, 1.2)), 'delta'));
     }
 
     Function TestWeak()
@@ -256,5 +257,24 @@
       $this->Check('Identical state True'         , $Id->Identical(1, 1)->State===True);
       $this->Check('Identity rule by name'        ,  (T_Compare::Root(['Fields'=>['Id'=>'Identity']]))->IsEqual(['Id'=>1], ['Id'=> 1 ]));
       $this->Check('Identity rule rejects "1"'    , !(T_Compare::Root(['Fields'=>['Id'=>'Identity']]))->IsEqual(['Id'=>1], ['Id'=>'1']));
+    }
+
+    Function TestFormatting()
+    {
+      $C=T_Compare::Root();
+      $Text=\WLib\UnitTest\Report\C_Log::FormatDiff($C->Diff(1, 2));
+      $this->Check('int diff stays inline'          , Str_Contains($Text, 'expected: 1') && Str_Contains($Text, 'actual: 2') && !Str_Contains($Text, "\n"));
+
+      $Text=\WLib\UnitTest\Report\C_Log::FormatDiff($C->Diff("a\nb", "a\nc"));
+      $this->Check('multiline string breaks lines'  , Str_Contains($Text, "expected:\na\nb") && Str_Contains($Text, "actual:\na\nc"));
+
+      $Text=\WLib\UnitTest\Report\C_Log::FormatDiff($C->Diff("\xFF\xFE\x00\x01", "\xFF\xFE\x00\x02"));
+      $this->Check('binary string uses HexDump'     , Str_Contains($Text, '0000: ff fe 00 01'));
+
+      $Text=\WLib\UnitTest\Report\C_Log::FormatDiff($C->Diff(['a'=>1], ['a'=>1, 'b'=>2]));
+      $this->Check('array diff uses multiline dump' , Str_Contains($Text, "expected:\n[") && Str_Contains($Text, "'a'=>1") && Str_Contains($Text, "actual:\n["));
+
+      $Text=\WLib\UnitTest\Report\C_Log::FormatDiff($C->Diff(Null, False));
+      $this->Check('types shown when different'     , Str_Contains($Text, 'expected (null):') && Str_Contains($Text, 'actual (boolean):'));
     }
   }

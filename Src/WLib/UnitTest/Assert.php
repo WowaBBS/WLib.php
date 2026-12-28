@@ -34,4 +34,10 @@ class Assert
   {
     Return Self::Get()->EqualsWithDelta($Expected, $Actual, $Delta, $Message, $Comparer);
   }
+
+  Static Function Throws(Callable $CallBack, String $Class=\Throwable::class,
+    ?String $ExceptionMessage=Null, ?Int $ExceptionCode=Null, String $Message=''):Bool
+  {
+    Return Self::Get()->Throws($CallBack, $Class, $ExceptionMessage, $ExceptionCode, $Message);
+  }
 }

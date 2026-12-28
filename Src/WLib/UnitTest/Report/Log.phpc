@@ -29,6 +29,77 @@ Class C_Log Implements \WLib\UnitTest\I_Report
     $this->Logger->Log($this->Level, Str_Repeat('  ', $Depth), $Text)->ShowLevel(False);
   }
 
+  Static Function FormatDiff(\WLib\UnitTest\Compare\T_Diff $Diff):String
+  {
+    $Where=$Diff->Path!==''? 'at "'.$Diff->Path.'"':'(root)';
+    $Reason=Is_Array($Diff->Reason)? $Diff->Reason:[$Diff->Reason];
+    $Header=self::_FormatDiffParts(Array_Merge([$Where, ': '], $Reason));
+    $ShowType=!($Diff->Expected InstanceOf \WLib\UnitTest\T_Expect)
+      && GetType($Diff->Expected)!==GetType($Diff->Actual);
+    $Expected=self::_DiffValue('expected', $Diff->Expected, $ShowType);
+    $Actual  =self::_DiffValue('actual'  , $Diff->Actual  , $ShowType);
+    If($Expected['Inline'] && $Actual['Inline'])
+      Return $Header.'; '.$Expected['Text'].', '.$Actual['Text'];
+    Return $Header."\n".$Expected['Text']."\n".$Actual['Text'];
+  }
+
+  Protected Static Function _FormatDiffParts(Array $Parts):String
+  {
+    $Loader=\WLib\Object\C_Loader::Get();
+    $Stream=$Loader->Create_Object('/Stream/String');
+    $Format=$Loader->Create_Object('/Log/Format', [
+      'Stream'=>$Stream,
+      'Buffer'=>False,
+    ]);
+    $Format->Write(...$Parts);
+    Return $Stream->Buffer;
+  }
+
+  Protected Static Function _DiffValue(String $Label, $Value, Bool $ShowType):Array
+  {
+    If($Value InstanceOf \WLib\UnitTest\T_Expect)
+    {
+      $Text=self::_FormatDiffParts($Value->Describe());
+      Return ['Inline'=>True, 'Text'=>$Label.': '.$Text];
+    }
+    $Type=StrToLower(GetType($Value));
+    If($ShowType)
+      $Label.=' ('.$Type.')';
+    $Label.=':';
+
+    If(Is_Null($Value) || Is_Bool($Value) || Is_Int($Value) || Is_Float($Value))
+      Return ['Inline'=>True, 'Text'=>$Label.' '.self::_FormatDiffParts([$Value])];
+
+    If(Is_String($Value))
+    {
+      If(Preg_Match('/[^\t\r\n\x20-\xF8]/', $Value)===1)
+      {
+        $Loader=\WLib\Object\C_Loader::Get();
+        $Loader->Load_Lib('/Debug/Format');
+        $Text=(String)\WLib\Debug\Format::HexDump($Value);
+        $Inline=StrLen($Value)<=16;
+        Return ['Inline'=>$Inline, 'Text'=>$Inline? $Label.' '.$Text:$Label."\n".$Text];
+      }
+      If(StrPos($Value, "\n")===False)
+        Return ['Inline'=>True, 'Text'=>$Label.' '.self::_FormatDiffParts([$Value])];
+      Return ['Inline'=>False, 'Text'=>$Label."\n".$Value];
+    }
+
+    Return ['Inline'=>False, 'Text'=>$Label."\n".self::_DiffDumpValue($Value)];
+  }
+
+  Protected Static Function _DiffDumpValue($Value):String
+  {
+    $Loader=\WLib\Object\C_Loader::Get();
+    $Stream=$Loader->Create_Object('/Stream/String');
+    $Format=$Loader->Create_Object('/Log/Format', [
+      'Stream'=>$Stream,
+      'Buffer'=>False,
+    ]);
+    $Format->Dump($Value);
+    Return RTrim($Stream->Buffer, "\n");
+  }
+
   Function Report_Begin(\WLib\UnitTest\T_Report $Result):Void
   {
     $Depth=Count($this->Stack);
@@ -43,6 +114,8 @@ Class C_Log Implements \WLib\UnitTest\I_Report
         If($Parent['Type']==='Case')
           $this->_Write($Parent['Depth'], 'Test '.$Parent['Name']);
         ElseIf($Parent['Type']==='Method')
+          $this->_Write($Parent['Depth'], $Parent['Name']);
+        ElseIf($Parent['Type']==='Group')
           $this->_Write($Parent['Depth'], $Parent['Name']);
       }
     }
@@ -79,9 +152,20 @@ Class C_Log Implements \WLib\UnitTest\I_Report
         $this->_Write($Node['Depth'], $Text);
       }
       Break;
+    Case 'Group':
+      If($Node['HasChildren'])
+        $this->_Write($Node['Depth'], $Status);
+      Else
+        $this->_Write($Node['Depth'], $Node['Name'].' '.$Status);
+      Break;
     Case 'Assert':
       If($this->ShowAsserts)
+      {
         $this->_Write($Node['Depth'], 'Assert '.$Node['Name'].' '.$Status);
+        If($Result->Diff && !$Result->Diff->IsEqual())
+          ForEach(Explode("\n", self::FormatDiff($Result->Diff)) As $Line)
+            $this->_Write($Node['Depth']+1, $Line);
+      }
       Break;
     Case 'Exception':
       If($this->ShowExceptions)

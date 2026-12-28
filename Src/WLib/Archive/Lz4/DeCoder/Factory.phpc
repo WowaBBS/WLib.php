@@ -4,10 +4,11 @@
   Class C_Archive_Lz4_DeCoder_Factory extends C_Object
   {
     Var $List =[
-      'FromHeap' =>'/Archive/Lz4/DeCoder/FromHeap' ,
-      'Concate'  =>'/Archive/Lz4/DeCoder/Concate'  ,
-      'CopyJit'  =>'/Archive/Lz4/DeCoder/CopyJit'  ,
-      'CopyFFI'  =>'/Archive/Lz4/DeCoder/CopyFFI'  , 
+      'FromHeap'  =>'/Archive/Lz4/DeCoder/FromHeap' ,
+      'Concate'   =>'/Archive/Lz4/DeCoder/Concate'  ,
+      'CopyJit'   =>'/Archive/Lz4/DeCoder/CopyJit'  ,
+      'CopyFFI'   =>'/Archive/Lz4/DeCoder/CopyFFI'  , 
+      'CopyFFIOld'=>'/Archive/Lz4/DeCoder/CopyFFIOld',
     ];
     Var $Defaults=[
       'Concate',

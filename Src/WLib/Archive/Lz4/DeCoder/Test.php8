@@ -54,7 +54,7 @@
     $Duration[$TestName.'.Second ']=(HrTime(True)-$StartTime)*1e-9;
   }
 
-  $Loader->Log('Debug', 'Result: ', $UnPacked)->Exclude('Console');
+//$Loader->Log('Debug', 'Result: ', $UnPacked)->Exclude('Console');
 
   ForEach($Duration As $TestName=>$Time)
     $Loader->Log('Log' , $TestName, '.Time: ', $Time);

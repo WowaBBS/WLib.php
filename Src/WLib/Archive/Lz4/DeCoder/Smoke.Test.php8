@@ -1,0 +1,22 @@
+<?
+  for($F=__FILE__; $F;) if(@include($F=DirName($F)).'/Using.php') break;
+
+  $Loader->GetLogger()->ScriptLog();
+  $Loader->GetLogger()->Handler->OutPut->Mode='Pass';
+  $Loader->GetLogger()->Get('Console')->SetLogLevel('Debug');
+
+  $Test=$Loader->Create_UnitTest('/Archive/Lz4/DeCoder/Smoke');
+  If(!$Test)
+  {
+    Echo "cannot load /Archive/Lz4/DeCoder/Smoke\n";
+    $Loader->Dispose();
+    Exit(2);
+  }
+
+  $Test->Test_Run();
+  $Failed=$Test->Test_GetContext()->IsFailed;
+  Echo "\nRESULT: ", ($Failed? 'FAIL':'PASS'), "\n";
+
+  $Test->Dispose();
+  $Loader->Dispose();
+  Exit($Failed? 1:0);

@@ -1,0 +1,41 @@
+<?
+  $this->Load_Class('/UnitTest/Case');
+  $this->Load_Class('/Archive/Lz4/DeCoder/Factory');
+
+  Use WLib\UnitTest\Attr\A_DataProvider As DataProvider;
+
+  Class Test_Archive_Lz4_DeCoder_CopyFFI Extends C_UnitTest_Case
+  {
+    #[DataProvider('MozLz4Cases')]
+    Function TestMozLz4($Size, $Block, $Expected)
+    {
+      $Factory=$this->Object_GetLoader()->Create_Object('/Archive/Lz4/DeCoder/Factory', ['Debug'=>False]);
+      $DeCoder=$Factory->Create('CopyFFI');
+      Try
+      {
+        $Blob="mozLz40\0".pack('V', $Size).$Block;
+        $Before=$Blob;
+        $Actual=$DeCoder->DeCode($Blob, 12, $Size);
+        $Fail=$this->AssertSame($Expected, $Actual, 'decoded payload');
+        $InputFail=$this->AssertSame($Before, $Blob, 'input unchanged');
+        Return $Fail || $InputFail;
+      }
+      Finally
+      {
+        $DeCoder->Dispose();
+        $Factory->Dispose();
+      }
+    }
+
+    Static Function MozLz4Cases():Array
+    {
+      Return [
+        'literals_only'        => [5, "\x50hello", 'hello'],
+        'match_basic'          => [8, "\x40ABCD".pack('v', 4), 'ABCDABCD'],
+        'match_overlapping_rle'=> [6, "\x11A".pack('v', 1), 'AAAAAA'],
+        'extended_literals'    => [16, "\xF0\x01".str_repeat('X', 16), str_repeat('X', 16)],
+        'extended_match'       => [23, "\x4FABCD".pack('v', 4)."\x00", 'ABCD'.str_repeat('ABCD', 4).'ABC'],
+        'empty_payload'        => [0, '', ''],
+      ];
+    }
+  }

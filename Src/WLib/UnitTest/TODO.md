@@ -20,9 +20,10 @@
   `#[Group]`/`#[Tag]`, `#[Depends]`, `#[Test]`.
 - Ожидаемые ошибки/исключения: класс + сообщение/regex + код; если исключения
   не было — тест падает; `TearDown` выполняется всегда.
-- Перехват логов и ошибок PHP: WLib сообщает об ошибках через `Log()`, а не
-  исключения; нужны in-memory логгер, `AssertLogged` и проверка «не было
-  Error/Warning/Fatal», а также warning/notice/deprecation PHP.
+- Перехват логов и ошибок PHP: логи WLib — сделано: `Assert::ExpectLog()` и
+  `Assert::LogRegExp()` (in-memory `C_Recorder`, полный список, порог,
+  `RegExp`; см. `Docs/Knowledge/Logging/ExpectLog.md`). Осталось: перехват
+  warning/notice/deprecation PHP и удобные хелперы поверх механизма.
 - Результат теста: счётчики/тайминги по тесту и классу, аккуратные бэктрейсы
   до кадров теста, список всех провалов, а не только первый.
 

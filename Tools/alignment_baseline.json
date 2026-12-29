@@ -1,0 +1,1889 @@
+{
+ "Archive/7Zip/App.Test.php8": {
+  "(": 4,
+  ")": 4,
+  ",": 6,
+  "=": 4,
+  "=>": 7
+ },
+ "Archive/7Zip/App.phpc": {
+  "(": 18,
+  ")": 18,
+  ",": 9,
+  "=": 6,
+  "=>": 7,
+  "[": 12,
+  "]": 12,
+  "{": 3
+ },
+ "Archive/7Zip/File.phpc": {
+  "=": 10,
+  "[": 4,
+  "]": 4
+ },
+ "Archive/Lz4/DeCoder/Concate.phpc": {
+  "=": 10
+ },
+ "Archive/Lz4/DeCoder/CopyJit.phpc": {
+  "(": 4,
+  "=": 6,
+  "[": 4,
+  "]": 4
+ },
+ "Archive/Lz4/DeCoder/Factory.phpc": {
+  ",": 4,
+  "=>": 4
+ },
+ "Archive/Zip/Builder.phpc": {
+  ",": 9,
+  "=": 6,
+  "=>": 34,
+  "[": 6,
+  "]": 3
+ },
+ "Array.phpm": {
+  "=": 6,
+  "[": 6,
+  "]": 6
+ },
+ "BD/Base/FTypes.phpc": {
+  "(": 21,
+  ")": 21,
+  ",": 39,
+  "=>": 18,
+  "[": 21,
+  "]": 21
+ },
+ "BD/Base/Manager.phpc": {
+  "=": 3,
+  "[": 3,
+  "]": 3
+ },
+ "BD/Base/RawRequest.php": {
+  "(": 6,
+  ")": 6,
+  "=": 3
+ },
+ "BD/Base/Row.phpc": {
+  "=": 3,
+  "[": 3,
+  "]": 3
+ },
+ "BD/Base/Table.phpc": {
+  ",": 32,
+  "=": 10,
+  "=>": 16,
+  "[": 15,
+  "]": 16
+ },
+ "BD/Base/View.phpc": {
+  ",": 3,
+  "=": 3,
+  "=>": 3,
+  "[": 3,
+  "]": 3
+ },
+ "BD/Cache/Index.phpc": {
+  "(": 10,
+  ")": 4,
+  "=": 6,
+  "[": 3,
+  "]": 3
+ },
+ "BD/Cache/Table.phpc": {
+  "(": 4,
+  ")": 4,
+  "=": 5,
+  "=>": 3,
+  "[": 4,
+  "]": 4
+ },
+ "BD/Cache/Test.php8": {
+  ",": 18,
+  "[": 6,
+  "]": 6
+ },
+ "BD/Descr/.Descr.CrashFix.1.php": {
+  ",": 348,
+  "=>": 251,
+  "[": 236,
+  "]": 155
+ },
+ "BD/Descr/BaseData.phpc": {
+  "(": 10,
+  ")": 10,
+  ",": 5,
+  "=": 5
+ },
+ "BD/Descr/Field/Rec.phpc": {
+  "=": 3
+ },
+ "BD/Descr/Index.phpc": {
+  "=": 5
+ },
+ "BD/Descr/Table.phpc": {
+  "=": 8
+ },
+ "BD/Descr/Type/Integer.phpc": {
+  "=": 3
+ },
+ "BD/Examle.php8": {
+  "(": 27,
+  ")": 19,
+  ",": 83,
+  "=": 9,
+  "=>": 43,
+  "[": 36,
+  "]": 28
+ },
+ "BD/Example2.php8": {
+  "(": 10,
+  ")": 8,
+  ",": 18,
+  "=": 4,
+  "=>": 6,
+  "[": 12,
+  "]": 10
+ },
+ "BD/Example3.php8": {
+  ",": 6,
+  "[": 3,
+  "]": 3
+ },
+ "BD/Expr/Factory.phpc": {
+  ",": 69,
+  "=": 3,
+  "=>": 24,
+  "[": 33,
+  "]": 32
+ },
+ "BD/Expr/Op.phpt": {
+  "(": 3
+ },
+ "BD/MySql/Field/Char.phpc": {
+  "(": 7,
+  ")": 3,
+  ",": 3,
+  "=": 9,
+  "[": 3,
+  "]": 3
+ },
+ "BD/MySql/Improved/Connection.phpc": {
+  "=": 5
+ },
+ "BD/MySql/Manager.phpc": {
+  "(": 6,
+  ")": 6,
+  "=": 3
+ },
+ "BD/MySql/Old/Connection.phpc": {
+  "=": 4
+ },
+ "BD/MySql/RawRequest.phpc": {
+  ",": 4,
+  "=": 9,
+  "=>": 7,
+  "[": 11,
+  "]": 11
+ },
+ "BD/MySql/Table.phpc": {
+  "(": 9,
+  ")": 9,
+  "=": 14
+ },
+ "BD/MySql/Utils.phpm": {
+  ",": 4,
+  "=": 9,
+  "=>": 7,
+  "[": 11,
+  "]": 11
+ },
+ "BD/Query/Request.Test.php8": {
+  "(": 3
+ },
+ "BD/Query/Request.phpc": {
+  "(": 13,
+  ")": 13,
+  "=": 16
+ },
+ "BD/Query/Where.Test.php8": {
+  "(": 3
+ },
+ "BD/Query/Where.phpc": {
+  "(": 12,
+  ")": 10,
+  ",": 7,
+  "=": 3,
+  "=>": 3,
+  "{": 6,
+  "}": 4
+ },
+ "BD/Sql/Parser.phpm": {
+  ",": 10,
+  "=": 13
+ },
+ "BD/Sql/Utils.phpm": {
+  "(": 7,
+  ")": 6
+ },
+ "BD/Utils.phpm": {
+  "(": 6,
+  ")": 6,
+  "=": 6
+ },
+ "Cache/Base.phpc": {
+  "(": 16,
+  ")": 14,
+  ",": 26,
+  "=": 15,
+  "[": 9,
+  "]": 9,
+  "{": 6,
+  "}": 4
+ },
+ "Cache/EnumDir.phpc": {
+  "(": 24,
+  ")": 24,
+  ",": 45,
+  "=": 16,
+  "=>": 5,
+  "[": 8,
+  "]": 8,
+  "{": 8,
+  "}": 8
+ },
+ "Cache/MD5/Test.php8": {
+  "(": 6,
+  ")": 6,
+  ",": 6
+ },
+ "Cache/Manager.phpc": {
+  "=": 3,
+  "=>": 3,
+  "[": 3,
+  "]": 3
+ },
+ "Cache/MapDir.phpc": {
+  "=": 3
+ },
+ "Cache/MapFile.phpc": {
+  "=": 3
+ },
+ "Cache/Storage/Base.phpc": {
+  "=": 4
+ },
+ "Cache/Storage/Func.phpc": {
+  "=": 3,
+  "[": 3,
+  "]": 3
+ },
+ "Cache/Storage/PHP.phpc": {
+  "=": 3,
+  "[": 3,
+  "]": 3
+ },
+ "Cache/Test.php8": {
+  "(": 5,
+  ")": 3,
+  ",": 11,
+  "[": 5,
+  "]": 3
+ },
+ "CharSet/Detect/Base.phpc": {
+  "(": 3,
+  ")": 3,
+  "=": 6,
+  "[": 3,
+  "]": 3,
+  "{": 3
+ },
+ "CharSet/Detect/Manual.phpc": {
+  "(": 7,
+  ")": 4
+ },
+ "CharSet/Factory.phpc": {
+  ",": 13,
+  "=>": 19,
+  "[": 9,
+  "]": 6
+ },
+ "CharSet/MakeRegExp.php8": {
+  ",": 5,
+  "=": 4
+ },
+ "CharSet/ReCoder.phpc": {
+  "=": 7,
+  "[": 3,
+  "]": 3
+ },
+ "CharSet/TestBug.php8": {
+  ",": 4
+ },
+ "CharSet/TestErrors.phpc": {
+  ",": 45,
+  "=>": 15,
+  "[": 15,
+  "]": 15
+ },
+ "CharSet/TestPerformance.phpc": {
+  "=": 4
+ },
+ "CharSet/Utf16.phpc": {
+  "(": 7,
+  ")": 3,
+  ",": 63,
+  "=>": 4,
+  "[": 45,
+  "]": 45
+ },
+ "CharSet/Utf32.phpc": {
+  "(": 27,
+  ")": 27,
+  ",": 42,
+  "=": 11,
+  "[": 40,
+  "]": 40
+ },
+ "CharSet/Utf8.phpc": {
+  "(": 63,
+  ")": 57,
+  ",": 108,
+  "=": 7,
+  "=>": 7,
+  "[": 64,
+  "]": 64
+ },
+ "CharSet/UtfBase.phpc": {
+  ",": 12,
+  "=>": 12
+ },
+ "Debug/Context.phpc": {
+  "(": 20,
+  ")": 19,
+  "=": 3,
+  "{": 11,
+  "}": 8
+ },
+ "Debug/Custom/Depth.Example.php8": {
+  "(": 3,
+  ",": 3
+ },
+ "Debug/Format.Example.php8": {
+  "(": 20,
+  ")": 6,
+  ",": 36,
+  "[": 11,
+  "]": 6
+ },
+ "Debug/Format.php": {
+  "(": 21,
+  ")": 20,
+  ",": 9,
+  "=": 4,
+  "{": 7,
+  "}": 7
+ },
+ "Debug/HexDump.Example.php8": {
+  ",": 3,
+  "[": 13
+ },
+ "Debug/HexDump.phpt": {
+  "=": 14,
+  "[": 8,
+  "]": 8
+ },
+ "Debug/LimitTime.phpt": {
+  "(": 3,
+  ")": 3,
+  "=": 6,
+  "[": 3,
+  "]": 3
+ },
+ "Debug/Measure/Base.phpt": {
+  "(": 6,
+  ")": 6,
+  "=": 9
+ },
+ "Debug/Measure/Rules.phpt": {
+  "(": 18,
+  ")": 12,
+  ",": 59,
+  "=": 3,
+  "=>": 13,
+  "[": 51,
+  "]": 30,
+  "{": 3,
+  "}": 3
+ },
+ "Debug/Measure/SizeBytes.Example.php8": {
+  "(": 5,
+  ",": 3,
+  "=>": 6
+ },
+ "Debug/Measure/Value.phpt": {
+  ")": 3
+ },
+ "Debug/Performance.phpc": {
+  "(": 7,
+  ")": 6,
+  ",": 3,
+  "=": 6
+ },
+ "Debug/Table/Column.phpt": {
+  "=": 17,
+  "[": 3,
+  "]": 3
+ },
+ "Debug/Table/Example.php8": {
+  "(": 3,
+  ",": 24,
+  "[": 8,
+  "]": 8
+ },
+ "Debug/Template.phpc": {
+  "(": 53,
+  ")": 43,
+  ",": 24,
+  "=": 19,
+  "=>": 8,
+  "[": 7,
+  "]": 7,
+  "{": 10
+ },
+ "Debug/Test.php8": {
+  "=": 7,
+  "[": 4,
+  "]": 4
+ },
+ "Debug/Timer.phpt": {
+  "(": 9,
+  ")": 9,
+  "=": 22,
+  "[": 4,
+  "]": 4
+ },
+ "Debug/TimerItem.phpt": {
+  "=": 6
+ },
+ "EventLoop/Event.phpt": {
+  "(": 5,
+  ")": 5,
+  "=": 4,
+  "{": 5,
+  "}": 5
+ },
+ "EventLoop/Fibers.phpt": {
+  "=": 3,
+  "{": 3
+ },
+ "EventLoop/Loop.phpt": {
+  "=": 25
+ },
+ "EventLoop/Tests/bootstrap.php": {
+  "(": 8,
+  ")": 8
+ },
+ "EventLoop/Tests/cases/02_timer_cancel.php": {
+  "=": 3
+ },
+ "EventLoop/Tests/cases/03_stop_graceful.php": {
+  "(": 3
+ },
+ "EventLoop/Tests/cases/04_stop_zero.php": {
+  "=": 3
+ },
+ "EventLoop/Tests/cases/07_io_read.php": {
+  "=": 3
+ },
+ "EventLoop/Tests/cases/08_io_idle.php": {
+  "=": 4
+ },
+ "EventLoop/Tests/cases/12_io_callback_fiber.php": {
+  "=": 4
+ },
+ "EventLoop/Tests/run.php8": {
+  "=": 10
+ },
+ "EventLoop/Timer.phpt": {
+  "=": 9
+ },
+ "EventLoop/Timers.phpt": {
+  "=": 8
+ },
+ "FS/Attr/Base.phpc": {
+  "(": 3,
+  "=": 3
+ },
+ "FS/Attr/Date/UnixTime.phpt": {
+  "(": 3
+ },
+ "FS/Attr/Func.phpt": {
+  "=": 6
+ },
+ "FS/Attr/Hash.phpt": {
+  ",": 3
+ },
+ "FS/Attr/IntId.phpt": {
+  "=": 4
+ },
+ "FS/Attr/Item.phpc": {
+  "(": 8,
+  ")": 8,
+  ",": 4,
+  "=": 8,
+  "[": 4,
+  "]": 4
+ },
+ "FS/Attr/Manager.phpc": {
+  "(": 4,
+  ")": 4,
+  ",": 8,
+  "=>": 4
+ },
+ "FS/Attr/Mode.phpt": {
+  "(": 9,
+  ")": 9,
+  ",": 13,
+  "=": 9,
+  "=>": 5,
+  "[": 5,
+  "]": 5,
+  "{": 3,
+  "}": 3
+ },
+ "FS/CSS/Checker/Factory.phpc": {
+  "(": 8,
+  ")": 6,
+  ",": 8,
+  "=": 3,
+  "[": 3
+ },
+ "FS/CSS/Checker/Test.php8": {
+  ",": 190,
+  "=>": 60,
+  "[": 80,
+  "]": 78
+ },
+ "FS/CSS/Map/Base.phpt": {
+  "(": 15,
+  ")": 10,
+  ",": 13,
+  "=": 11,
+  "[": 8,
+  "]": 8,
+  "{": 4,
+  "}": 3
+ },
+ "FS/CSS/Node.phpt": {
+  "=": 6
+ },
+ "FS/CSS/Rule.phpt": {
+  "(": 3
+ },
+ "FS/Driver/Attr.phpt": {
+  "(": 86,
+  ")": 82,
+  ",": 54,
+  "=>": 111,
+  "[": 22,
+  "]": 22
+ },
+ "FS/Driver/Base.phpc": {
+  "(": 11,
+  ")": 11,
+  ",": 3,
+  "=": 7,
+  "[": 7,
+  "]": 7,
+  "{": 4
+ },
+ "FS/Driver/Driver.Test.php": {
+  "(": 9,
+  ")": 9,
+  ",": 3,
+  "{": 3,
+  "}": 3
+ },
+ "FS/Driver/Example/Attr.php8": {
+  "(": 11,
+  ")": 3,
+  ",": 8,
+  "[": 8,
+  "]": 5
+ },
+ "FS/Driver/Example/Link.php8": {
+  "(": 6,
+  ")": 6,
+  "=": 3,
+  "[": 12,
+  "]": 12
+ },
+ "FS/Driver/Example/Test.php8": {
+  "(": 8,
+  ")": 6,
+  ",": 10,
+  "=>": 6,
+  "[": 3,
+  "]": 3
+ },
+ "FS/Driver/Example/Unknown.php8": {
+  "(": 6,
+  ")": 6,
+  ",": 6,
+  "=>": 6,
+  "[": 3,
+  "]": 3
+ },
+ "FS/Driver/Node.phpt": {
+  "(": 31,
+  ")": 24,
+  "=": 3,
+  "[": 3,
+  "]": 3,
+  "{": 17,
+  "}": 7
+ },
+ "FS/Driver/Null.phpc": {
+  "(": 8,
+  ")": 3,
+  "{": 3,
+  "}": 3
+ },
+ "FS/Driver/Router.phpc": {
+  "(": 32,
+  ")": 32,
+  "=": 7,
+  "{": 11,
+  "}": 11
+ },
+ "FS/Driver/System.phpc": {
+  "(": 36,
+  ")": 26,
+  ",": 50,
+  "=": 8,
+  "=>": 35,
+  "[": 8,
+  "]": 5
+ },
+ "FS/Folders.phpc": {
+  "(": 3,
+  ",": 9,
+  "=": 25,
+  "=>": 9,
+  "[": 3
+ },
+ "FS/IOFS.phpm": {
+  "(": 29,
+  ")": 28,
+  ",": 18,
+  "=": 9,
+  "=>": 6,
+  "[": 6,
+  "]": 6,
+  "{": 5,
+  "}": 5
+ },
+ "FS/MergeCrLf.Example.php8": {
+  "(": 4
+ },
+ "FS/Path.Test.php8": {
+  "(": 4,
+  ")": 4,
+  ",": 4
+ },
+ "FS/Path.phpt": {
+  "(": 14,
+  ")": 8
+ },
+ "FS/Search/Filter/Old.phpc": {
+  "(": 10,
+  ")": 10,
+  "=": 8,
+  "[": 9,
+  "]": 9
+ },
+ "FS/Search/Folder.Map.Test.php8": {
+  ",": 4,
+  "=>": 4
+ },
+ "FS/Search/Folder.Map1.Test.php8": {
+  ",": 4,
+  "=>": 4
+ },
+ "FS/Search/Folder.phpc": {
+  "(": 15,
+  ")": 15,
+  "=": 4
+ },
+ "FS/Search/Item.phpt": {
+  "(": 11,
+  ")": 11,
+  "=": 26,
+  "{": 11,
+  "}": 6
+ },
+ "FS/Utils.php": {
+  "(": 4,
+  ")": 4,
+  ",": 8,
+  "=": 8
+ },
+ "Inet/Addr/Mac/Factory.phpc": {
+  ",": 12,
+  "=": 3,
+  "[": 3,
+  "]": 3
+ },
+ "Inet/Addr/Mac/Test.php8": {
+  ",": 6
+ },
+ "Inet/HTTP/Answers.phpm": {
+  ",": 89,
+  "=>": 51,
+  "[": 51,
+  "]": 50
+ },
+ "Inet/HTTP/Coding/Chunked.phpc": {
+  "(": 3,
+  "=": 6
+ },
+ "Inet/HTTP/Coding/Size.phpc": {
+  "=": 3
+ },
+ "Inet/HTTP/Cookie/Item.phpt": {
+  "(": 4,
+  ")": 4,
+  "=": 10,
+  "[": 4,
+  "]": 4
+ },
+ "Inet/HTTP/Cookie/List.phpc": {
+  "{": 5
+ },
+ "Inet/HTTP/Headers.phpm": {
+  "(": 3
+ },
+ "Inet/HTTP/Poster/Stream.phpc": {
+  "=": 3
+ },
+ "Inet/HTTP/Ranges.phpc": {
+  "=": 3
+ },
+ "Inet/HTTP/Request.phpc": {
+  "(": 15,
+  ")": 8,
+  "=": 17
+ },
+ "Inet/HTTP/RequestC.phpc": {
+  "=": 6
+ },
+ "Inet/HTTP/Response.phpc": {
+  "(": 16,
+  ")": 16,
+  "{": 3,
+  "}": 3
+ },
+ "Inet/HTTP/Status.phpe": {
+  "=": 33
+ },
+ "Inet/HTTP/Upload.phpc": {
+  "(": 9,
+  ")": 9,
+  "=": 17,
+  "[": 5,
+  "]": 3
+ },
+ "Inet/Mime/Header.phpt": {
+  "(": 3,
+  ",": 30,
+  "=>": 30
+ },
+ "Inet/Mime/Types.phpc": {
+  ",": 29,
+  "=>": 29
+ },
+ "Inet/Protocols.phpt": {
+  "(": 12,
+  ")": 12,
+  ",": 12,
+  "=": 4,
+  "[": 4,
+  "]": 4
+ },
+ "Inet/Socket/Handle.phpc": {
+  "=": 3
+ },
+ "Inet/Socket/Socket.phpc": {
+  "=": 3
+ },
+ "Inet/Url.phpt": {
+  "(": 26,
+  ")": 21,
+  ",": 29,
+  "=": 31,
+  "=>": 33,
+  "[": 12,
+  "]": 12
+ },
+ "Inet/Web/Debug/Html.phpc": {
+  "(": 5,
+  ")": 5,
+  "=": 18,
+  "[": 4,
+  "]": 4
+ },
+ "Inet/Web/Debug/Rules.phpc": {
+  ",": 36,
+  "=>": 76,
+  "[": 76,
+  "]": 8
+ },
+ "Inet/Web/File.phpc": {
+  "(": 17,
+  ")": 16,
+  ",": 7,
+  "=": 16,
+  "[": 4,
+  "]": 4,
+  "{": 6,
+  "}": 6
+ },
+ "Inet/Web/Files.phpc": {
+  ",": 5,
+  "=>": 5,
+  "[": 10,
+  "]": 10
+ },
+ "Inet/Web/Request.phpc": {
+  ")": 3,
+  ",": 6,
+  "=": 9,
+  "=>": 6
+ },
+ "Inet/WebDav/Server/Auth.phpc": {
+  "(": 6,
+  "=": 4
+ },
+ "Inet/WebDav/Server/Base.phpc": {
+  "(": 3,
+  ")": 3,
+  ",": 21,
+  "=": 3,
+  "=>": 12
+ },
+ "Inet/WebDav/Server/Method/Lock.phpc": {
+  "=": 3
+ },
+ "Inet/WebDav/Server/Method/Options.phpc": {
+  "(": 4,
+  ")": 3
+ },
+ "Inet/WebDav/Server/Method/PropFind.phpc": {
+  "=": 10,
+  "=>": 3
+ },
+ "Inet/WebDav/Server/Method/PropPatch.phpc": {
+  "=": 3,
+  "=>": 3
+ },
+ "Inet/WebDav/Storage/Main.phpc": {
+  "(": 6,
+  ")": 6,
+  ",": 3,
+  "=": 13,
+  "{": 3
+ },
+ "Log/Format.phpc": {
+  "(": 58,
+  ")": 52,
+  ",": 47,
+  "=": 15,
+  "=>": 20,
+  "[": 10,
+  "]": 10,
+  "{": 17,
+  "}": 11
+ },
+ "Log/Format/v100.phpc": {
+  ",": 7,
+  "=": 13,
+  "=>": 7
+ },
+ "Log/Handler.phpc": {
+  "(": 8,
+  ")": 8,
+  "=": 8
+ },
+ "Log/Handler/Error.phpc": {
+  ",": 30,
+  "=>": 15,
+  "[": 15,
+  "]": 15
+ },
+ "Log/Handler/OutPut.phpc": {
+  ",": 5,
+  "=": 3,
+  "=>": 5
+ },
+ "Log/Item.phpt": {
+  "=": 25,
+  "[": 6,
+  "]": 6
+ },
+ "Log/Level.phpt": {
+  ",": 49,
+  "=": 14,
+  "[": 14,
+  "]": 14
+ },
+ "Log/Logger.php": {
+  "(": 15,
+  ")": 14,
+  ",": 7,
+  "{": 7,
+  "}": 7
+ },
+ "Log/Logger/Base.phpc": {
+  "=": 3
+ },
+ "Log/Logger/Buffer.phpc": {
+  "=": 3
+ },
+ "Log/Logger/NewFile.phpc": {
+  "=": 3
+ },
+ "Log/Logger/Output.phpc": {
+  "=": 3
+ },
+ "Log/Logger/Stream.phpc": {
+  "=": 3
+ },
+ "Log/Logger/TestW.php8": {
+  ")": 4
+ },
+ "Log/Test.Handler.php8": {
+  "=": 3
+ },
+ "Log/Test.Recursive.php8": {
+  "(": 3,
+  ")": 3,
+  ",": 3,
+  "=": 12,
+  "=>": 4
+ },
+ "Log/Test.Save.php8": {
+  "(": 5,
+  ")": 5,
+  ",": 5
+ },
+ "Log/Test.Tags.php8": {
+  "(": 32,
+  ")": 25,
+  ",": 26,
+  "=>": 22,
+  "[": 26,
+  "]": 12
+ },
+ "Log/Test.php8": {
+  "(": 33,
+  ")": 28,
+  ",": 25,
+  "=": 6,
+  "=>": 6,
+  "[": 11,
+  "]": 10
+ },
+ "Object/AutoLoad.phpt": {
+  ",": 14,
+  "=": 3,
+  "[": 16,
+  "]": 12
+ },
+ "Object/Base.phpc": {
+  "(": 4,
+  ")": 4,
+  "{": 4
+ },
+ "Object/LibPath.phpt": {
+  "=": 3
+ },
+ "Object/LibType.phpt": {
+  "(": 7,
+  ")": 7,
+  ",": 79,
+  "=": 18,
+  "[": 10,
+  "]": 8
+ },
+ "Object/Loader.phpc": {
+  "(": 56,
+  ")": 56,
+  ",": 34,
+  "=": 13,
+  "=>": 4,
+  "[": 13,
+  "]": 13,
+  "{": 30,
+  "}": 26
+ },
+ "Object/WeakProxy.phpt": {
+  "(": 5,
+  ")": 5,
+  "{": 5,
+  "}": 4
+ },
+ "Parser/Bin/Reader.phpc": {
+  "=": 6,
+  "[": 3,
+  "]": 3
+ },
+ "Parser/Text/Reader.Test.php8": {
+  ",": 3,
+  "=>": 3
+ },
+ "Parser/Text/RegExp.Test.php8": {
+  ",": 14
+ },
+ "Parser/Text/RegExp.phpc": {
+  "(": 3,
+  ")": 3,
+  "=": 9
+ },
+ "Parser/Text/Tokenizer.Test.php8": {
+  ",": 28,
+  "=>": 37,
+  "[": 29
+ },
+ "Parser/Text/Tokenizer.phpc": {
+  ",": 4,
+  "=": 3,
+  "=>": 4
+ },
+ "Parser/Text/Type/Base.phpc": {
+  "(": 11,
+  ")": 8,
+  "=": 16,
+  "[": 3,
+  "]": 3,
+  "{": 8
+ },
+ "Parser/Text/Type/RegExp.phpc": {
+  "=": 7
+ },
+ "Parser/Text/Type/Str.phpc": {
+  "=": 3
+ },
+ "RegExp/Char/Build.Test.php": {
+  "(": 30,
+  ")": 15,
+  ",": 24,
+  "=": 33,
+  "[": 3,
+  "]": 3
+ },
+ "RegExp/Char/Builder.phpc": {
+  "(": 8,
+  ")": 8,
+  "{": 4,
+  "}": 4
+ },
+ "RegExp/Char/Code.phpc": {
+  "(": 8,
+  ")": 8,
+  ",": 4,
+  "=": 9,
+  "=>": 5,
+  "[": 5,
+  "]": 5
+ },
+ "RegExp/Char/Map.phpt": {
+  "=": 5
+ },
+ "RegExp/Node/Base/Base.phpt": {
+  "(": 4,
+  ")": 4,
+  "{": 4,
+  "}": 4
+ },
+ "RegExp/Node/Base/Error.phpt": {
+  "=": 3
+ },
+ "RegExp/Node/Base/Repeat.phpt": {
+  "(": 3,
+  ")": 3,
+  "=": 7,
+  "[": 3,
+  "]": 3
+ },
+ "RegExp/Node/Char/Class.phpt": {
+  ",": 22,
+  "=>": 22
+ },
+ "RegExp/Node/Char/Oct.phpt": {
+  "=": 6,
+  "[": 6,
+  "]": 6
+ },
+ "RegExp/Node/Char/Range.phpt": {
+  "=": 3,
+  "[": 3,
+  "]": 3
+ },
+ "RegExp/Node/Factory.Test.php": {
+  ",": 133,
+  "=>": 3,
+  "[": 45,
+  "]": 45
+ },
+ "RegExp/Node/Factory.phpc": {
+  "(": 45,
+  ")": 45,
+  ",": 20,
+  "=>": 16,
+  "[": 11,
+  "]": 11,
+  "{": 15,
+  "}": 15
+ },
+ "RegExp/Node/Group/Back.phpt": {
+  "(": 9,
+  ")": 9,
+  ",": 30,
+  "=>": 10,
+  "[": 10,
+  "]": 10
+ },
+ "RegExp/Node/Group/Check.phpt": {
+  ",": 8,
+  "=>": 4,
+  "[": 4,
+  "]": 4
+ },
+ "RegExp/Node/Group/Group.phpt": {
+  "(": 8,
+  ")": 3,
+  ",": 32,
+  "=>": 6,
+  "[": 6,
+  "]": 6
+ },
+ "RegExp/Node/Group/If.phpt": {
+  "(": 6,
+  ")": 3,
+  "=": 3
+ },
+ "RegExp/Node/Group/Recursive.phpt": {
+  "(": 6,
+  ",": 12,
+  "=>": 4,
+  "[": 4,
+  "]": 4
+ },
+ "RegExp/Node/Maker.phpc": {
+  "(": 7,
+  ")": 7,
+  "{": 7
+ },
+ "RegExp/Node/Validator.phpc": {
+  "(": 3
+ },
+ "Serialize/Json/Custom.phpc": {
+  "(": 21,
+  ")": 22,
+  ",": 4,
+  "{": 6,
+  "}": 5
+ },
+ "Serialize/Object/Factory.phpc": {
+  "(": 3
+ },
+ "Serialize/Object/Map.phpt": {
+  "=": 3
+ },
+ "Serialize/Object/Vars.phpt": {
+  "(": 4,
+  ")": 4,
+  "{": 4
+ },
+ "Serialize/Object/VarsCI.Test.php8": {
+  "(": 3,
+  "[": 4
+ },
+ "Serialize/Test.php8": {
+  "(": 8,
+  ")": 4,
+  ",": 21,
+  "=": 9,
+  "=>": 15,
+  "[": 10,
+  "]": 7
+ },
+ "Storage/Base.phpc": {
+  "(": 12,
+  ")": 12,
+  ",": 6,
+  "{": 6,
+  "}": 3
+ },
+ "Storage/Serialize.phpc": {
+  "=": 4
+ },
+ "Storage/Stream.Test.Con.php8": {
+  ",": 4
+ },
+ "Storage/Stream.Test.php8": {
+  "(": 3,
+  ",": 3
+ },
+ "Storage/Stream.phpc": {
+  ",": 3,
+  "=>": 4
+ },
+ "Stream/Base.phpc": {
+  "(": 54,
+  ")": 49,
+  ",": 9,
+  "=": 6,
+  "[": 14,
+  "]": 14,
+  "{": 17,
+  "}": 16
+ },
+ "Stream/Buffer.phpc": {
+  "=": 9
+ },
+ "Stream/File.phpc": {
+  "(": 4,
+  "=": 10
+ },
+ "Stream/Mode.phpt": {
+  "(": 29,
+  ")": 29,
+  ",": 12,
+  "=": 27,
+  "[": 25,
+  "]": 16
+ },
+ "Stream/Proxy/Base.phpc": {
+  ")": 3,
+  "{": 10,
+  "}": 10
+ },
+ "Stream/Proxy/Debug.phpc": {
+  "=": 4
+ },
+ "Stream/Proxy/Ranges.phpc": {
+  "=": 19
+ },
+ "Stream/Proxy/Reader.phpc": {
+  "=": 3
+ },
+ "Stream/Proxy/Sub.phpc": {
+  "=": 6
+ },
+ "Stream/String.phpc": {
+  "(": 4,
+  ")": 4,
+  "{": 4,
+  "}": 4
+ },
+ "Stream/Utils.php": {
+  "(": 9,
+  ")": 9,
+  "=": 12,
+  "{": 3,
+  "}": 3
+ },
+ "Strings.phpm": {
+  "(": 12,
+  ")": 12,
+  ",": 9
+ },
+ "System/Console.Test.php8": {
+  "(": 26,
+  ")": 20,
+  ",": 33,
+  "=": 14,
+  "=>": 24,
+  "[": 3,
+  "]": 3,
+  "{": 13,
+  "}": 10
+ },
+ "System/Delegate.phpt": {
+  "(": 3,
+  ")": 3,
+  "{": 3
+ },
+ "System/Env.phpc": {
+  "(": 25,
+  ")": 9,
+  "=": 14,
+  "{": 13,
+  "}": 11
+ },
+ "System/Env.test.php8": {
+  ",": 13,
+  "=>": 14
+ },
+ "System/Exec.phpc": {
+  "(": 30,
+  ")": 33,
+  ",": 34,
+  "=": 16,
+  "=>": 21,
+  "[": 19,
+  "]": 19,
+  "{": 6,
+  "}": 6
+ },
+ "System/Prop.phpm": {
+  "(": 6,
+  ")": 6,
+  ",": 6,
+  "=": 3
+ },
+ "System/Registry/Connection.phpc": {
+  "(": 12,
+  ")": 12,
+  "{": 6,
+  "}": 6
+ },
+ "System/Registry/Driver/Base.phpc": {
+  "(": 17,
+  ")": 17,
+  ",": 54,
+  "=": 23,
+  "=>": 41
+ },
+ "System/Registry/Driver/Error.phpc": {
+  "(": 9,
+  ")": 9,
+  ",": 13,
+  "=": 4,
+  "{": 9,
+  "}": 3
+ },
+ "System/Registry/Driver/Null.phpc": {
+  "(": 9,
+  ")": 9,
+  ",": 13,
+  "=": 4,
+  "{": 9,
+  "}": 3
+ },
+ "System/Registry/Driver/Proxy.phpc": {
+  "(": 9,
+  ")": 9,
+  ",": 13,
+  "=": 4,
+  "{": 9,
+  "}": 3
+ },
+ "System/Registry/Driver/StdRegProv.phpc": {
+  "(": 23,
+  ")": 20,
+  ",": 36,
+  "=": 11,
+  "[": 3,
+  "]": 3
+ },
+ "System/Registry/Driver/WshShell.phpc": {
+  "(": 8,
+  ")": 8,
+  "=": 8
+ },
+ "System/Registry/Key.phpt": {
+  "(": 8,
+  ")": 8,
+  "{": 4,
+  "}": 4
+ },
+ "System/Registry/Keys.phpt": {
+  "(": 4,
+  ")": 4,
+  "{": 4
+ },
+ "System/Registry/Test.php8": {
+  "(": 6,
+  ")": 6
+ },
+ "System/Registry/Values.phpt": {
+  "(": 5,
+  ")": 5,
+  "=": 3,
+  "{": 5
+ },
+ "System/Thread/Windows/Factory.phpc": {
+  ",": 8,
+  "=>": 3
+ },
+ "System/Thread/Windows/Mock/.module.php": {
+  ",": 3,
+  "[": 7
+ },
+ "Tmpl/Def/List.phpc": {
+  "(": 4,
+  ")": 4,
+  ",": 10,
+  "=": 15,
+  "=>": 14,
+  "[": 20,
+  "]": 21
+ },
+ "Tmpl/Loader.phpc": {
+  "=": 4
+ },
+ "Tmpl/Mode.phpc": {
+  "=": 3
+ },
+ "Tmpl/Navigator.phpm": {
+  "=": 3
+ },
+ "Tmpl/Parser.phpm": {
+  "(": 11,
+  ")": 9,
+  "=": 6
+ },
+ "Tmpl/Router.phpc": {
+  "(": 8,
+  ")": 8,
+  ",": 3,
+  "=>": 3,
+  "{": 4,
+  "}": 4
+ },
+ "Tmpl/Skin/Node.phpc": {
+  "=": 13,
+  "=>": 3,
+  "[": 9,
+  "]": 9
+ },
+ "Tmpl/Skins.phpm": {
+  "=": 3,
+  "=>": 4
+ },
+ "Tmpl/Utils.phpm": {
+  "(": 5,
+  ")": 4,
+  "=": 16,
+  "[": 21,
+  "]": 21
+ },
+ "Tmpl/W2/Document.phpc": {
+  "=": 6
+ },
+ "Tmpl/W2/Make/Php.phpc": {
+  "=": 8,
+  "[": 8,
+  "]": 8
+ },
+ "Tmpl/W2/Manager.phpc": {
+  "(": 3,
+  "=": 3,
+  "[": 3,
+  "]": 3
+ },
+ "Tmpl/W2/Out/Arr.phpc": {
+  "=>": 3
+ },
+ "Tmpl/W2/Out/ObH.phpc": {
+  "(": 3
+ },
+ "Tmpl/W2/Parser.phpc": {
+  "(": 10,
+  ")": 10,
+  ",": 7,
+  "=": 7,
+  "=>": 8
+ },
+ "Tmpl/W2/Tag/Attributes.phpc": {
+  "(": 16,
+  ")": 4,
+  "{": 8,
+  "}": 8
+ },
+ "Tmpl/W2/Tag/Base.phpc": {
+  "(": 7,
+  "{": 4
+ },
+ "Tmpl/W2/Tag/Item.phpc": {
+  "=": 14
+ },
+ "Tmpl/W2/Tags/Controls/Arr.php": {
+  "(": 7,
+  ")": 3,
+  ",": 3,
+  "=": 3
+ },
+ "Tmpl/W2/Tags/Controls/ForEach.php": {
+  "(": 22,
+  ")": 19,
+  ",": 7,
+  "=": 7,
+  "[": 8,
+  "]": 8
+ },
+ "Tmpl/W2/Tags/Controls/If.php": {
+  "(": 12,
+  ")": 12,
+  ",": 4,
+  "[": 8,
+  "]": 8
+ },
+ "Tmpl/W2/Tags/DateTime/EditDate.php": {
+  ",": 19,
+  "[": 7,
+  "]": 6
+ },
+ "Tmpl/W2/Tags/DateTime/EditTime.php": {
+  ",": 10,
+  "[": 4,
+  "]": 3
+ },
+ "Tmpl/W2/Tags/DateTime/StrDate.php": {
+  ",": 3,
+  "[": 3
+ },
+ "Tmpl/W2/Tags/DateTime/StrDateTime.php": {
+  ",": 3,
+  "[": 3
+ },
+ "Tmpl/W2/Tags/Macros/Options.php": {
+  ",": 8,
+  "[": 4
+ },
+ "Tmpl/W2/Tags/Other/SetMenu.php": {
+  "(": 3
+ },
+ "Tmpl/W2/Tags/String/Decimal.php": {
+  ",": 11,
+  "[": 4
+ },
+ "Tmpl/W2/Tags/_Func.php": {
+  ",": 13,
+  "=": 4,
+  "[": 5,
+  "]": 4
+ },
+ "Type/Map/Multi.Test.php8": {
+  "(": 3,
+  ")": 3,
+  ",": 3
+ },
+ "Type/Map/Multi.phpt": {
+  "(": 45,
+  ")": 45,
+  ",": 3,
+  "=": 6,
+  "[": 6,
+  "]": 6,
+  "{": 17,
+  "}": 15
+ },
+ "URI/UUID/Factory.phpc": {
+  "(": 18,
+  ")": 19,
+  ",": 25,
+  "=": 11,
+  "=>": 23,
+  "{": 10,
+  "}": 9
+ },
+ "URI/UUID/Family.phpe": {
+  "(": 5
+ },
+ "URI/UUID/Family/NCS.phpt": {
+  ",": 11,
+  "=>": 28
+ },
+ "URI/UUID/HashSpace.phpc": {
+  ",": 40,
+  "[": 14,
+  "]": 12
+ },
+ "URI/UUID/NameSpace.phpc": {
+  "(": 12,
+  ")": 12,
+  ",": 5,
+  "=>": 5,
+  "{": 6,
+  "}": 6
+ },
+ "URI/UUID/Rfc4122/Oittaa.phpt": {
+  "=>": 3
+ },
+ "URI/UUID/Rfc4122/V1.phpt": {
+  "=>": 4
+ },
+ "URI/UUID/Rfc4122/V2.phpt": {
+  "(": 3,
+  "=>": 11
+ },
+ "URI/UUID/Rfc4122/V6.phpt": {
+  "=>": 4
+ },
+ "URI/UUID/Rfc4122/V7.phpt": {
+  "=>": 4
+ },
+ "URI/UUID/Test/Oittaa.Test.php": {
+  "(": 121,
+  ")": 100,
+  ",": 37
+ },
+ "URI/UUID/UUID.phpt": {
+  "(": 16,
+  ")": 12,
+  "{": 6,
+  "}": 3
+ },
+ "UnitTest/Assert.Test.php": {
+  "(": 56,
+  ",": 21,
+  "=": 15
+ },
+ "UnitTest/Assert.php": {
+  "(": 21,
+  ")": 17,
+  ",": 14,
+  "=": 7,
+  "{": 7,
+  "}": 3
+ },
+ "UnitTest/Assert.phpc": {
+  "(": 17,
+  ")": 17,
+  ",": 23,
+  "=": 3,
+  "=>": 8,
+  "{": 3,
+  "}": 3
+ },
+ "UnitTest/Asserts.Trait.php": {
+  "(": 24,
+  ")": 24,
+  ",": 12,
+  "=": 8,
+  "{": 8,
+  "}": 8
+ },
+ "UnitTest/Compare.Test.php": {
+  "(": 114,
+  ")": 32,
+  ",": 80,
+  "=": 11,
+  "=>": 19,
+  "[": 17,
+  "]": 9
+ },
+ "UnitTest/Compare.phpt": {
+  "(": 12,
+  ")": 8,
+  "=": 4,
+  "[": 4,
+  "]": 4,
+  "{": 4,
+  "}": 4
+ },
+ "UnitTest/Compare/Cast.phpt": {
+  "(": 4,
+  ")": 4,
+  ",": 4,
+  "=>": 5
+ },
+ "UnitTest/Compare/Diff.phpt": {
+  ",": 7,
+  "=": 20,
+  "=>": 7,
+  "[": 5,
+  "]": 5
+ },
+ "UnitTest/Compare/Root.phpt": {
+  "(": 11,
+  ")": 9,
+  ",": 28,
+  "=": 6,
+  "=>": 33,
+  "[": 5,
+  "]": 3
+ },
+ "UnitTest/Compare/String.phpt": {
+  "=": 6,
+  "[": 3,
+  "]": 3
+ },
+ "UnitTest/Context.phpc": {
+  "(": 4
+ },
+ "UnitTest/Expect.Test.php": {
+  "(": 164,
+  ")": 10,
+  ",": 104,
+  "=": 6,
+  "=>": 5,
+  "[": 17
+ },
+ "UnitTest/Expect.phpt": {
+  "(": 38,
+  ")": 37,
+  "=": 3,
+  "=>": 17,
+  "[": 18,
+  "]": 17,
+  "{": 19,
+  "}": 18
+ },
+ "UnitTest/Expect/Array/ArrayContains.phpt": {
+  "=": 3
+ },
+ "UnitTest/Expect/Array/HasKey.phpt": {
+  "=": 3
+ },
+ "UnitTest/Expect/Compare/Between.phpt": {
+  "=": 3
+ },
+ "UnitTest/Expect/Compare/Equals.phpt": {
+  "=": 3
+ },
+ "UnitTest/Expect/Compare/Greater.phpt": {
+  "=": 3
+ },
+ "UnitTest/Expect/Compare/GreaterOrEqual.phpt": {
+  "=": 3
+ },
+ "UnitTest/Expect/Compare/Less.phpt": {
+  "=": 3
+ },
+ "UnitTest/Expect/Compare/LessOrEqual.phpt": {
+  "=": 3
+ },
+ "UnitTest/Expect/Compare/NotEquals.phpt": {
+  "=": 3
+ },
+ "UnitTest/Expect/Factory.phpc": {
+  "(": 19,
+  ",": 19,
+  "=": 3
+ },
+ "UnitTest/Expect/Logic/And.phpt": {
+  "=": 3
+ },
+ "UnitTest/Expect/Logic/Not.phpt": {
+  "=": 3
+ },
+ "UnitTest/Expect/Logic/Or.phpt": {
+  "=": 3
+ },
+ "UnitTest/Expect/Number/Positive.phpt": {
+  "=": 3
+ },
+ "UnitTest/Expect/String/Regex.phpt": {
+  "=": 3
+ },
+ "UnitTest/Expect/String/StringContains.phpt": {
+  "=": 3
+ },
+ "UnitTest/Expect/Type/InstanceOf.phpt": {
+  "=": 3
+ },
+ "UnitTest/Expect/Type/Is.phpt": {
+  ",": 19,
+  "=": 25,
+  "=>": 36,
+  "[": 3,
+  "]": 3
+ },
+ "UnitTest/Expect/Value/Contains.phpt": {
+  "=": 3
+ },
+ "UnitTest/Expect/Value/Predicate.phpt": {
+  "=": 3
+ },
+ "UnitTest/Old/Assert/Compare/Same.phpt": {
+  "=>": 4
+ },
+ "UnitTest/Old/Asserts.Trait.php": {
+  ",": 4,
+  "=>": 4
+ },
+ "UnitTest/Old/Suite.phpc": {
+  "(": 4,
+  ")": 3
+ },
+ "UnitTest/Report.Test.php": {
+  "(": 28,
+  ",": 20,
+  "=": 3,
+  "[": 4,
+  "]": 4,
+  "{": 3
+ },
+ "UnitTest/Report.phpt": {
+  "=": 12,
+  "[": 6,
+  "]": 6
+ },
+ "UnitTest/Report/Assert.phpt": {
+  "=": 10,
+  "[": 5,
+  "]": 5
+ },
+ "UnitTest/Suite.phpc": {
+  "(": 4,
+  ")": 3
+ },
+ "XML/Builder.phpc": {
+  "=": 8
+ },
+ "XML/CSS/Keys.phpc": {
+  "=": 3
+ },
+ "XML/CSS/Rule.phpc": {
+  "(": 3,
+  "=": 12,
+  "[": 3,
+  "]": 3
+ },
+ "XML/CSS/Rules.phpc": {
+  "=": 7,
+  "[": 7,
+  "]": 7
+ },
+ "XML/Convert.phpc": {
+  "(": 9,
+  ",": 13,
+  "=": 15,
+  "=>": 37,
+  "[": 27,
+  "]": 21
+ },
+ "XML/Document.phpc": {
+  "=": 6
+ },
+ "XML/Parser.phpc": {
+  "(": 14,
+  ")": 13,
+  ",": 15,
+  "=": 19,
+  "=>": 8,
+  "[": 6,
+  "]": 6
+ },
+ "XML/Tag.phpc": {
+  "(": 3,
+  ")": 3,
+  "=": 25,
+  "[": 3,
+  "]": 3
+ },
+ "XML/Test/Test.htm.php": {
+  "=>": 4596
+ },
+ "XML/Test/test3.php8": {
+  "(": 7,
+  ",": 3
+ },
+ "XML/Test/test4.php8": {
+  "=": 3
+ }
+}

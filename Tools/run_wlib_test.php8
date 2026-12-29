@@ -1,0 +1,22 @@
+<?
+// Run one WLib test through the real UnitTest stack, with the new
+// C_Assert inside Trait_UnitTest_Asserts.
+//   php Tools\run_wlib_test.php8 "/FS/Attr/Modes"
+
+Require_Once DirName(__DIR__).'/Src/WLib/Using.php';
+
+$Loader->GetLogger()->Handler->OutPut->Mode='Pass';
+$Loader->GetLogger()->Get('Console')->SetLogLevel('Log');
+
+$Name=$argv[1]?? '';
+$Test=$Loader->Create_UnitTest($Name);
+If(!$Test)
+{
+  Echo "cannot load ", $Name, "\n";
+  Exit(2);
+}
+$Test->Test_Run();
+$Failed=$Test->Test_GetContext()->IsFailed;
+Echo "\nRESULT: ", ($Failed? 'FAIL':'PASS'), "\n";
+$Loader->Dispose();
+Exit($Failed? 1:0);

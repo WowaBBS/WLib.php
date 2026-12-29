@@ -1,6 +1,8 @@
 <?
 NameSpace WLib\UnitTest;
 
+Use \WLib\System\T_ThreadVars As ThreadVars;
+
 $Loader->Parent_Class('/Object');
 $Loader->Load_Type('/UnitTest/Compare'          );
 $Loader->Load_Type('/UnitTest/Compare/Root'     );
@@ -47,11 +49,8 @@ Class C_Assert Extends \C_Object
     $this->SetContext($Args['Context']?? Null);
   }
 
-  Static Function Get():Self
-  {
-    Static $Res=\WLib\Object\C_Loader::Get()->Get_Singleton('/UnitTest/Assert');
-    Return $Res;
-  }
+  Static Function Get():Self { Return ThreadVars::Get(Static::class)?? ThreadVars::Init(Static::class, Static::_Get()); }
+  Static Function _Get():Self { Return \WLib\Object\C_Loader::Get()->Get_Singleton('/UnitTest/Assert'); }
 
   //****************************************************************
   // Context and comparer

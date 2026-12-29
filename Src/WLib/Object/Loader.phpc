@@ -1,35 +1,30 @@
 <?
   NameSpace WLib\Object;
 
+  Use \WLib\System\T_ThreadVars As ThreadVars;
+
   Require_Once('LibType.phpt'  );
   Require_Once('LibPath.phpt'  );
   Require_Once('AutoLoad.phpt' );
   Require_Once('ShutDown.phpt' );
+  Require_Once(__DIR__.'/../System/ThreadVars.phpt');
   Class_Alias(C_Loader::class, \C_Object_Loader::class);
 
   Class C_Loader
-//Class C_Object_Loader
   {
-    Var $_Paths =[];
-    Var $_Libs  =[];
-    Var $_Singleton  =[];
-    Var $Included_Files=[]; //< TODO: Remove?
-    Var $Paths ;
-  //Var $LoadingClass='';
+    Var $_Paths         =[];
+    Var $_Libs          =[];
+    Var $_Singleton     =[];
+    Var $Included_Files =[]; //< TODO: Remove?
+    Var $Paths             ;
+  //Var $LoadingClass   ='';
   
-    Static ?Self $Loader=null; // TODO: Thread var
-    
-    Static Function Get() { Return Static::$Loader??=Static::_Get(); }
-    Static Function _Get()
-    {
-      $Res=New Static();
-      $Res->Loader_Init(DirName(__DIR__));
-      return $Res;
-    }
+    Static Function Get():Self { Return ThreadVars::Get(Static::class)?? ThreadVars::Init(Static::class, Static::_Get()); }
+    Static Function _Get() { $Res=New Static(); $Res->Loader_Init(DirName(__DIR__)); return $Res; }
   
     Function __Construct()
     {
-      $this->Map      =New \WeakMap();
+      $this->Map      =New \WeakMap(); //TODO: Remove because of usin ex memory with WeakReference
       $this->LibTypes =T_LibType::CreateDefaultTypes();
       $this->Paths    =T_LibPath::GetDefaultList(); //TODO: Need?
     
@@ -77,6 +72,11 @@
       $this->AddLib('WLib', $APath_Libs);
       $this->Load_Class('/Object/Base');
       $this->Load_Type('/Log/Item');
+
+      // ThreadVars is loaded before the loader itself.
+      $Type=$this->GetLibType('Type');
+      $this->_Libs[$Type->NS]['/System/ThreadVars']=ThreadVars::class;
+      $this->Included_Files['/System/ThreadVars'.$Type->Extension]=DirName(__DIR__).'/System/ThreadVars.phpt';
     }
     
     Function _Find_Lib(String $Name):?T_LibPath
@@ -314,7 +314,7 @@
     
     Var $Map;
   
-    Function OnCreated   ($Obj, $Args) { $this->Map[$Obj]??=$this->Map[$Args['Object_Outer']?? $this]?? True; }
+    Function OnCreated   ($Obj, $Args) { $this->Map[$Obj] ??= $this->Map[$Args['Object_Outer']?? $this]?? True; }
     Function UnMark      ($Obj       ) { $this->Map[$Obj]=False ; } //TODO: Check has already unmarked and change method name
     Function OnDestroyed ($Obj       ) { $this->Map[$Obj]=Null  ; }
     

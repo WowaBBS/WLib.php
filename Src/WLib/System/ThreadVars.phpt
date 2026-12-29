@@ -196,6 +196,27 @@ Class T_ThreadVars
     Return $Value;
   }
 
+  Function SaveValue(String $Key):Array
+  {
+    Return [
+      $this->Overrides[$Key]?? Null,
+      $this->Cache    [$Key]?? Null,
+    ];
+  }
+
+  Function RestoreValue(String $Key, Array $State, Mixed $Value):Void
+  {
+    $this->SetValue($Key, $Value);
+    If($State[0]!==Null)
+      $this->Overrides[$Key]=$State[0];
+    Else
+      UnSet($this->Overrides[$Key]);
+    If($State[1]!==Null)
+      $this->Cache[$Key]=$State[1];
+    Else
+      UnSet($this->Cache[$Key]);
+  }
+
   Protected Function _Propagate(String $Key, Mixed $Value):Void
   {
     ForEach($this->Children As $Id=>$Ref)

@@ -19,7 +19,7 @@ Class T_RunState
     $OldReporter=$Context->Reporter;
     $Assert->SetContext($Context);
     If(!$Context->Reporter)
-      $Context->Reporter=New \WLib\UnitTest\Report\C_Log($Context->Object_GetLoader()->GetLogger());
+      $Context->Reporter=New \WLib\UnitTest\Report\C_Log($Context->Object_GetLoader()->_GetLogger());
     Return New Self($Context, $Assert, $OldContext, $OldReporter, $Vars);
   }
 

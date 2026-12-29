@@ -2,6 +2,8 @@
 NameSpace WLib\UnitTest;
 
 Use \WLib\System\T_ThreadVars As ThreadVars;
+Use \WLib\UnitTest\Log\T_Expect;
+Use \WLib\UnitTest\Log\T_RegExp;
 
 $Loader->Parent_Class('/Object');
 $Loader->Load_Type('/UnitTest/Compare'          );
@@ -51,6 +53,16 @@ Class C_Assert Extends \C_Object
 
   Static Function Get():Self { Return ThreadVars::Get(Static::class)?? ThreadVars::Init(Static::class, Static::_Get()); }
   Static Function _Get():Self { Return \WLib\Object\C_Loader::Get()->Get_Singleton('/UnitTest/Assert'); }
+
+  Static Function LogRegExp(String $Pattern):T_RegExp
+  {
+    Return New T_RegExp($Pattern);
+  }
+
+  Function ExpectLog(String $MinLevel='Warning', Array $Expected=[], String $Message=''):T_Expect
+  {
+    Return New T_Expect($this, $MinLevel, $Expected, $Message);
+  }
 
   //****************************************************************
   // Context and comparer

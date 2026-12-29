@@ -4,7 +4,7 @@
   class Logger
   {
     Static Function Get():C_Logger { Return ThreadVars::Get(Static::class)?? ThreadVars::Init(Static::class, Static::_Get()); }
-    Static Function _Get():C_Logger { Return \WLib\Object\C_Loader::Get()->GetLogger(); }
+    Static Function _Get():C_Logger { Return \WLib\Object\C_Loader::Get()->_GetLogger(); }
     
     Static Function LogItem($LogLevel, ...$Args):T_Item { Return Self::Get()->Log($LogLevel, ...$Args); }
     

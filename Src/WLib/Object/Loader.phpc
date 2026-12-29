@@ -345,7 +345,8 @@
       return $this->Logger=$this->Get_Singleton('/Log/Manager');
     }
     
-    Function GetLogger() { return $this->Logger?? $this->_CreateLogger(); }
+    Function GetLogger() { return \WLib\Log\Logger::Get(); }
+    Function _GetLogger() { return $this->Logger?? $this->_CreateLogger(); }
   //Function Log($LogLevel, ...$Args) { return New T_Log_Item($this, $this->GetLogger(), $LogLevel, $Args); }
     Function Log($LogLevel, ...$Args) { return New \WLib\Log\T_Item($this, $this->GetLogger(), $LogLevel, $Args); }
 

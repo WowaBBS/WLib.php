@@ -1,5 +1,8 @@
 <? NameSpace WLib\UnitTest;
 
+Use \WLib\UnitTest\Log\T_Expect;
+Use \WLib\UnitTest\Log\T_RegExp;
+
 //****************************************************************
 // Static facade, the same shape as WLib\Log\Logger:
 //
@@ -12,6 +15,16 @@
 class Assert
 {
   Static Function Get():C_Assert { Return C_Assert::Get(); }
+
+  Static Function LogRegExp(String $Pattern):T_RegExp
+  {
+    Return C_Assert::LogRegExp($Pattern);
+  }
+
+  Static Function ExpectLog(String $MinLevel='Warning', Array $Expected=[], String $Message=''):T_Expect
+  {
+    Return Self::Get()->ExpectLog($MinLevel, $Expected, $Message);
+  }
 
   Static Function SetContext(?I_Report $Context):C_Assert { Return Self::Get()->SetContext($Context); }
 

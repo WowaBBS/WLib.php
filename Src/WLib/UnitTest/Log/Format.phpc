@@ -1,0 +1,20 @@
+<?
+NameSpace WLib\UnitTest\Log;
+
+$Loader->Parent_Class('/Log/Format');
+$Loader->Load_Interface('/Debug/Custom');
+
+Class C_Format Extends \C_Log_Format
+{
+  Var $RegExps      =[];
+  Var $RegExpSeq    =0;
+  Var $EnableRegExp =True;
+
+  Function WriteRegExp(T_RegExp $RegExp):Void
+  {
+    $Token="\x1FLogRegExp_".Spl_Object_Id($this).'_'.(++$this->RegExpSeq)."\x1E";
+    $this->RegExps[$Token]=$RegExp;
+    $this->Stream->Write($Token);
+  }
+}
+?>

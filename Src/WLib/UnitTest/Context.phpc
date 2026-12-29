@@ -63,7 +63,7 @@
         $this->Reporter->Add($Report);
       Else
         $this->Reporter=New \WLib\UnitTest\Report\C_List([
-          $this->Reporter ?? New \WLib\UnitTest\Report\C_Log($this->Object_GetLoader()->GetLogger()),
+          $this->Reporter ?? New \WLib\UnitTest\Report\C_Log($this->Object_GetLoader()->_GetLogger()),
           $Report,
         ]);
       Return $this;

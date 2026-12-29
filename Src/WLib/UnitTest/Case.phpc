@@ -1,4 +1,4 @@
-<?
+<? 
   $this->Load_Class('/Object');
   $this->Load_Trait('/UnitTest/Asserts');
   $this->Load_Class('/UnitTest/Attr/Modifier');

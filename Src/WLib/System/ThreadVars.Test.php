@@ -349,5 +349,6 @@
       $OtherAssert->Dispose();
       $OtherLogger->Dispose();
     }
+
   }
 ?>

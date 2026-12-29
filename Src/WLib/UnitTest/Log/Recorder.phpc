@@ -1,0 +1,63 @@
+<?
+NameSpace WLib\UnitTest\Log;
+
+$Loader->Parent_Class('/Log/Logger');
+
+Class C_Recorder Extends \C_Log_Logger
+{
+  Var $Old     =Null;
+  Var $MinLevel=0;
+  Var $Items   =[];
+
+  Function _Init(Array $Args)
+  {
+    $this->Old     =$Args['Old'     ]?? Null;
+    $this->MinLevel=(Int)($Args['MinLevel']?? 0);
+    Parent::_Init($Args);
+  }
+
+  Function _LogItem($LogItem)
+  {
+    If($LogItem->Level->Index >= $this->MinLevel)
+    {
+      $Line=$this->_Render($LogItem);
+      $this->Items[]=[
+        'Level'=>$LogItem->Level->Name,
+        'Line' =>$Line,
+      ];
+    }
+
+    If($this->Old)
+      $this->Old->LogItem($LogItem);
+  }
+
+  Protected Function _Render($LogItem):String
+  {
+    $Loader=$this->Object_GetLoader();
+    $Stream=$Loader->Create_Object('/Stream/String');
+    $Format=$Loader->Create_Object('/UnitTest/Log/Format', [
+      'Stream'=>$Stream,
+      'Buffer'=>False,
+    ]);
+    $Format->EnableRegExp=False;
+
+    If($LogItem->ShowLevel!==False)
+      $Format->WriteLogLevel($LogItem->ShowLevel, $LogItem->Level);
+
+    $First=True;
+    ForEach($LogItem->Data As $Data)
+      If($Data[0]==='Message')
+      {
+        If(!$First)
+          $Format->NewLine();
+        $Format->Write(...$Data[1]);
+        $First=False;
+      }
+
+    $Res=$Stream->Buffer;
+    $Format->Dispose();
+    $Stream->Dispose();
+    Return $Res;
+  }
+}
+?>

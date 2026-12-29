@@ -4,6 +4,8 @@
 
   Use WLib\UnitTest\Attr\A_DataProvider As DataProvider;
 
+  Use \WLib\UnitTest\Assert;
+
   #[DataProvider('FactoryMethods')]
   Class Test_Archive_Lz4_DeCoder_Smoke Extends C_UnitTest_Case
   {
@@ -16,7 +18,7 @@
       {
         $Blob="mozLz40\0".pack('V', $Size).$Block;
         $Actual=$DeCoder->DeCode($Blob, 12, $Size);
-        Return $this->AssertSame($Expected, $Actual, 'mozLz40 decoded payload');
+        Return Assert::Same($Expected, $Actual, 'mozLz40 decoded payload');
       }
       Finally
       {

@@ -5,6 +5,8 @@
 
   Use \WLib\UnitTest\Plan\T_Case;
 
+  Use \WLib\UnitTest\Assert;
+
   #[\Attribute(\Attribute::TARGET_METHOD)]
   Class C_Test_Modifier_Marker
   {
@@ -16,7 +18,7 @@
     {
       $Assert=\WLib\UnitTest\C_Assert::Get();
       $Old   =$Assert->GetContext();
-      $Res   =$this->AssertTrue($Cond, $Name);
+      $Res   =Assert::True($Cond, $Name);
       $Assert->SetContext($Old);
       Return $Res;
     }

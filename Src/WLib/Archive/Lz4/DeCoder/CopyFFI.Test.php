@@ -4,6 +4,8 @@
 
   Use WLib\UnitTest\Attr\A_DataProvider As DataProvider;
 
+  Use \WLib\UnitTest\Assert;
+
   Class Test_Archive_Lz4_DeCoder_CopyFFI Extends C_UnitTest_Case
   {
     #[DataProvider('MozLz4Cases')]
@@ -16,8 +18,8 @@
         $Blob="mozLz40\0".pack('V', $Size).$Block;
         $Before=$Blob;
         $Actual=$DeCoder->DeCode($Blob, 12, $Size);
-        $Fail=$this->AssertSame($Expected, $Actual, 'decoded payload');
-        $InputFail=$this->AssertSame($Before, $Blob, 'input unchanged');
+        $Fail=Assert::Same($Expected, $Actual, 'decoded payload');
+        $InputFail=Assert::Same($Before, $Blob, 'input unchanged');
         Return $Fail || $InputFail;
       }
       Finally

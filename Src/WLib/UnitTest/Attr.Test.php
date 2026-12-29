@@ -5,13 +5,15 @@
   $this->Load_UnitTest('/UnitTest/Attr/SkipClass');
   $this->Load_UnitTest('/UnitTest/Attr/ProviderError');
 
+  Use \WLib\UnitTest\Assert;
+
   Class Test_UnitTest_Attr Extends C_UnitTest_Case
   {
     Function Check($Name, $Cond)
     {
       $Assert=\WLib\UnitTest\C_Assert::Get();
       $Old   =$Assert->GetContext();
-      $Res   =$this->AssertTrue($Cond, $Name);
+      $Res   =Assert::True($Cond, $Name);
       $Assert->SetContext($Old);
       Return $Res;
     }

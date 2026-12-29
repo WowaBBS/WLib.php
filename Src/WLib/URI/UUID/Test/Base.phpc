@@ -3,6 +3,8 @@
   
   Use T_URI_UUID_UUID As UUID;
   
+  Use \WLib\UnitTest\Assert;
+
   Class C_URI_UUID_Test_Base Extends C_UnitTest_Case
   {
     Var $Factory;
@@ -27,11 +29,11 @@
         $u2=$Func();
         If($Greater)
         {
-          If($this->Assert(($v1=$u1->ToString())<($v2=$u2->ToString()), $v1.'>='.$v2)) Break;
-          If($this->Assert($u1->ToBinary()<$u2->ToBinary())) Break;
+          If(Assert::Ok(($v1=$u1->ToString())<($v2=$u2->ToString()), $v1.'>='.$v2)) Break;
+          If(Assert::Ok($u1->ToBinary()<$u2->ToBinary())) Break;
         }
         Else
-          If($this->AssertNotSame($u1->ToString(), $u2->ToString())) Break;
+          If(Assert::NotSame($u1->ToString(), $u2->ToString())) Break;
         $u1=$u2;
       }
     }
@@ -44,15 +46,15 @@
       {
       # If($Greater) $this->Log('Debug', $u1->ToString());
       //Echo '  ', $u1->ToString(), "\n";
-        If($this->Assert(Preg_Match($Reg, $u1->ToString()))) Break;
+        If(Assert::Ok(Preg_Match($Reg, $u1->ToString()))) Break;
         $u2=$Func();
         If($Greater)
         {
-          If($this->Assert(($v1=$u1->ToString())<($v2=$u2->ToString()), $v1.'>='.$v2)) Break;
-          If($this->Assert($u1->ToBinary()<$u2->ToBinary())) Break;
+          If(Assert::Ok(($v1=$u1->ToString())<($v2=$u2->ToString()), $v1.'>='.$v2)) Break;
+          If(Assert::Ok($u1->ToBinary()<$u2->ToBinary())) Break;
         }
         Else
-          If($this->Assert($u1->ToString()!==$u2->ToString())) Break;
+          If(Assert::Ok($u1->ToString()!==$u2->ToString())) Break;
         $u1=$u2;
       }
     }

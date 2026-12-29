@@ -22,7 +22,7 @@
       Logger::Warning('Duratuion ', 1.25, ' seconds');
       Logger::Error('The error');
 
-      $this->AssertFalse($Log->Done(), 'ExpectLog accepts expected log list');
+      Assert::False($Log->Done(), 'ExpectLog accepts expected log list');
     }
 
     Function TestAdd()
@@ -34,17 +34,17 @@
       Logger::Warning('Second ', 7);
       Logger::Error('Last');
 
-      $this->AssertFalse($Log->Done(), 'Add appends expected log entries');
+      Assert::False($Log->Done(), 'Add appends expected log entries');
     }
 
     Function TestNoLogs()
     {
       $Log=Assert::ExpectLog('Warning', []);
       Logger::Note('below minimum');
-      $this->AssertFalse($Log->Done(), 'logs below minimum level are ignored');
+      Assert::False($Log->Done(), 'logs below minimum level are ignored');
 
       $Log=Assert::ExpectLog('Debug', []);
-      $this->AssertFalse($Log->Done(), 'empty expected list accepts no logs');
+      Assert::False($Log->Done(), 'empty expected list accepts no logs');
     }
 
     Function TestRegExp()
@@ -58,14 +58,14 @@
       Logger::Warning('Duration ', 1.25, ' seconds');
       Logger::Warning('Duration 10.5 seconds');
 
-      $this->AssertFalse($Log->Done(), 'RegExp matches expected log parts');
+      Assert::False($Log->Done(), 'RegExp matches expected log parts');
     }
 
     Function TestRegExpInNormalLog()
     {
       $Log=Assert::ExpectLog('Warning', ['[Warning] value RegExp(/\d+/)']);
       Logger::Warning('value ', Assert::LogRegExp('/\d+/'));
-      $this->AssertFalse($Log->Done(), 'RegExp is readable in an ordinary log');
+      Assert::False($Log->Done(), 'RegExp is readable in an ordinary log');
     }
 
     Function TestICustom()
@@ -74,7 +74,7 @@
         ['Warning', 'value=', \WLib\Debug\Format::Log_Item('ABC', 'Text')],
       ]);
       Logger::Warning('value=', \WLib\Debug\Format::Log_Item('ABC', 'Text'));
-      $this->AssertFalse($Log->Done(), 'I_Custom formats expected log item');
+      Assert::False($Log->Done(), 'I_Custom formats expected log item');
     }
 
     Function TestObjectLogger()
@@ -85,7 +85,7 @@
       ]);
       $this->Object_GetLoader()->Log('Warning', 'from loader');
       $this->Log('Warning', 'from object');
-      $this->AssertFalse($Log->Done(), 'object and loader logging use context logger');
+      Assert::False($Log->Done(), 'object and loader logging use context logger');
     }
 
     Function TestLoggerRestore()
@@ -96,18 +96,18 @@
 
       $Outer=Assert::ExpectLog('Warning', []);
       $OuterLogger=Logger::Get();
-      $this->AssertTrue(ThreadVars::Current()===$Vars, 'ExpectLog does not push ThreadVars');
-      $this->AssertTrue($OuterLogger!==$OldLogger, 'logger is overridden');
+      Assert::True(ThreadVars::Current()===$Vars, 'ExpectLog does not push ThreadVars');
+      Assert::True($OuterLogger!==$OldLogger, 'logger is overridden');
 
       $Inner=Assert::ExpectLog('Warning', []);
       $InnerLogger=Logger::Get();
-      $this->AssertTrue($InnerLogger!==$OuterLogger, 'nested check overrides logger');
-      $this->AssertFalse($Inner->Done(), 'inner expectation passes');
-      $this->AssertTrue(Logger::Get()===$OuterLogger, 'inner check restores outer logger');
-      $this->AssertFalse($Outer->Done(), 'outer expectation passes');
-      $this->AssertTrue(Logger::Get()===$OldLogger, 'outer check restores original logger');
-      $this->AssertTrue(ThreadVars::Current()===$Vars, 'ThreadVars is unchanged');
-      $this->AssertTrue($Loader->GetLogger()===Logger::Get(), 'loader and static logger are unified');
+      Assert::True($InnerLogger!==$OuterLogger, 'nested check overrides logger');
+      Assert::False($Inner->Done(), 'inner expectation passes');
+      Assert::True(Logger::Get()===$OuterLogger, 'inner check restores outer logger');
+      Assert::False($Outer->Done(), 'outer expectation passes');
+      Assert::True(Logger::Get()===$OldLogger, 'outer check restores original logger');
+      Assert::True(ThreadVars::Current()===$Vars, 'ThreadVars is unchanged');
+      Assert::True($Loader->GetLogger()===Logger::Get(), 'loader and static logger are unified');
     }
 
     Function TestDestructor()
@@ -115,7 +115,7 @@
       $Log=Assert::ExpectLog('Warning', ['[Warning] auto']);
       Logger::Warning('auto');
       UnSet($Log);
-      $this->AssertFalse($this->Test_GetContext()->IsFailed, 'destructor completes the check');
+      Assert::False($this->Test_GetContext()->IsFailed, 'destructor completes the check');
     }
 
     Function TestFailure()
@@ -131,8 +131,8 @@
       $Failed=$Log->Done();
       $Assert->SetContext($OldContext);
 
-      $this->AssertTrue($Failed, 'mismatch is reported as failure');
-      $this->AssertTrue($Ctx->IsFailed, 'mismatch marks the context as failed');
+      Assert::True($Failed, 'mismatch is reported as failure');
+      Assert::True($Ctx->IsFailed, 'mismatch marks the context as failed');
       $Ctx->Dispose();
 
       $Ctx=$Loader->Create_Object('/UnitTest/Context');
@@ -142,7 +142,7 @@
       UnSet($Log);
       $Assert->SetContext($OldContext);
 
-      $this->AssertTrue($Ctx->IsFailed, 'destructor reports mismatch as failure');
+      Assert::True($Ctx->IsFailed, 'destructor reports mismatch as failure');
       $Ctx->Dispose();
     }
   }

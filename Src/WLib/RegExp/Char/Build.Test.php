@@ -1,6 +1,8 @@
 <?
   $this->Load_Class('/UnitTest/Case');
   
+  Use \WLib\UnitTest\Assert;
+
   Class Test_RegExp_Char_Build Extends C_UnitTest_Case
   {
     Function TestABC()
@@ -15,9 +17,9 @@
       $Check2='(?:a(?:b(?:c|$)|$)|$)';
       $Check3='(?:ab?|)$';
       
-      $this->AssertSame($Check1, $Res1);
-      $this->AssertSame($Check2, $Res2);
-      $this->AssertSame($Check3, $Res3);
+      Assert::Same($Check1, $Res1);
+      Assert::Same($Check2, $Res2);
+      Assert::Same($Check3, $Res3);
     }
     
     Function TestABCD()
@@ -37,9 +39,9 @@
       $Check1='a[bd][cd]';
       $Check2='(?:a(?:[bd](?:[cd]|$)|$)|$)';
       $Check3='(?:a[bd]?|)$';
-      $this->AssertSame($Check1, $Res1);
-      $this->AssertSame($Check2, $Res2);
-      $this->AssertSame($Check3, $Res3);
+      Assert::Same($Check1, $Res1);
+      Assert::Same($Check2, $Res2);
+      Assert::Same($Check3, $Res3);
     }
     
     Function TestPhp()
@@ -58,9 +60,9 @@
       $Check1='\<\?(?:\=|php)';
       $Check2='(?:\<(?:\?(?:\=|p(?:h(?:p|$)|$)|$)|$)|$)';
       $Check3='(?:\<(?:\?(?:ph?|)|)|)$';
-      $this->AssertSame($Check1, $Res1);
-      $this->AssertSame($Check2, $Res2);
-      $this->AssertSame($Check3, $Res3);
+      Assert::Same($Check1, $Res1);
+      Assert::Same($Check2, $Res2);
+      Assert::Same($Check3, $Res3);
       
       $List=[
         '<?',
@@ -74,9 +76,9 @@
       $Check1='\<\?(?:\=|php|)';
       $Check2='(?:\<(?:\?(?:\=|p(?:h(?:p|$)|$)|)|$)|$)';
       $Check3='(?:\<(?:\?(?:ph?|)|)|)$';
-      $this->AssertSame($Check1, $Res1);
-      $this->AssertSame($Check2, $Res2);
-      $this->AssertSame($Check3, $Res3);
+      Assert::Same($Check1, $Res1);
+      Assert::Same($Check2, $Res2);
+      Assert::Same($Check3, $Res3);
     }
     
     Function TestBom()
@@ -96,8 +98,8 @@
       $Check1='(?:\x00(?:\x00(?:\xFE\xFF?|)|)|\xEF(?:\xBB\xBF?|)|\xFE\xFF?|\xFF(?:\xFE(?:\x00\x00?|)|))';
       $Check1='(?:\000(?:\000(?:\xFE\xFF?|)|)|\xEF(?:\xBB\xBF?|)|\xFE\xFF?|\xFF(?:\xFE(?:\000\000?|)|))';
       $Check2='(?:\xEF(?:\xBB\xBF?|)|\xFE\xFF?|\xFF\xFE?)';
-      $this->AssertSame($Check1, $Res1);
-      $this->AssertSame($Check2, $Res2);
+      Assert::Same($Check1, $Res1);
+      Assert::Same($Check2, $Res2);
     }
 
     Function TestBom2()
@@ -118,9 +120,9 @@
       $Check1='(?:\000\000\xFE\xFF|\xEF\xBB\xBF|\xFE\xFF|\xFF\xFE(?:\000\000|))';
       $Check2='(?:\000(?:\000(?:\xFE(?:\xFF|$)|$)|$)|\xEF(?:\xBB(?:\xBF|$)|$)|\xFE(?:\xFF|$)|\xFF(?:\xFE(?:\000(?:\000|$)|)|$)|$)';
       $Check3='(?:\000(?:\000\xFE?|)|\xEF\xBB?|\xFE|\xFF(?:\xFE\000?|)|)$';
-      $this->AssertSame($Check1, $Res1);
-      $this->AssertSame($Check2, $Res2);
-      $this->AssertSame($Check3, $Res3);
+      Assert::Same($Check1, $Res1);
+      Assert::Same($Check2, $Res2);
+      Assert::Same($Check3, $Res3);
     }
   }
 ?>

@@ -6,6 +6,8 @@
   Use WLib\UnitTest\Attr\A_Tag               As Tag               ; 
   Use WLib\UnitTest\Attr\A_Depends           As Depends           ;
 
+  Use \WLib\UnitTest\Assert;
+
   #[Group('all')]
   #[Tag('fixture')]
   Class Test_UnitTest_Attr_Sample Extends C_UnitTest_Case
@@ -15,7 +17,7 @@
     #[DataProvider('ProvideAdd')]
     Function TestAdd($A, $B, $Expected)
     {
-      Return $this->AssertEquals($Expected, $A+$B, 'add '.$A.'+'.$B);
+      Return Assert::Equals($Expected, $A+$B, 'add '.$A.'+'.$B);
     }
 
     Static Function ProvideAdd():Array
@@ -29,7 +31,7 @@
     #[DataProvider('ProvidePartial')]
     Function TestPartialArgs($A, $B, $Value)
     {
-      Return $this->AssertSame(6, $A+$B+$Value, 'partial args');
+      Return Assert::Same(6, $A+$B+$Value, 'partial args');
     }
 
     Static Function ProvidePartial():Array
@@ -42,7 +44,7 @@
     #[Skip('not ready')]
     Function TestSkipped()
     {
-      Return $this->AssertTrue(False);
+      Return Assert::True(False);
     }
 
     #[ExpectedException(\RuntimeException::class, 'boom', 7)]
@@ -61,19 +63,19 @@
     #[Tag('fast')]
     Function TestGrouped()
     {
-      Return $this->AssertTrue(True, 'grouped ok');
+      Return Assert::True(True, 'grouped ok');
     }
 
     #[Depends('TestGrouped')]
     Function TestAfter()
     {
-      Return $this->AssertTrue(True, 'after dependency');
+      Return Assert::True(True, 'after dependency');
     }
 
     #[Depends('TestSkipped')]
     Function TestAfterSkipped()
     {
-      Return $this->AssertTrue(True);
+      Return Assert::True(True);
     }
 
     #[ExpectedException(\RuntimeException::class, '/^bo+m$/', Null, True)]
@@ -85,18 +87,18 @@
     #[Depends('TestMissingDependency')]
     Function TestUnknownDependency()
     {
-      Return $this->AssertTrue(True);
+      Return Assert::True(True);
     }
 
     #[Depends('TestCycleB')]
     Function TestCycleA()
     {
-      Return $this->AssertTrue(True);
+      Return Assert::True(True);
     }
 
     #[Depends('TestCycleA')]
     Function TestCycleB()
     {
-      Return $this->AssertTrue(True);
+      Return Assert::True(True);
     }
   }

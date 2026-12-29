@@ -14,7 +14,7 @@
       $Assert=\WLib\UnitTest\C_Assert::Get();
       $Old   =$Assert->GetContext();
       $Assert->SetContext($this->Test_GetContext());
-      $Res   =$this->AssertTrue($Cond, $Name);
+      $Res   =Assert::True($Cond, $Name);
       $Assert->SetContext($Old);
       Return $Res;
     }
